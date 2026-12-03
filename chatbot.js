@@ -3,7 +3,7 @@ class ChatBot {
     constructor() {
         // ⚠️ Important: Replace with your n8n webhook URL
         // ****************************************************************
-        this.webhookUrl = 'https://a3g.app.n8n.cloud/webhook/chat';
+        this.webhookUrl = 'https://bouali01.app.n8n.cloud/webhook/b161d5ba-a719-4f2b-8c03-97210ae4d675/chat';
         // ****************************************************************        
         // Initialize session ID
         this.sessionId = this.getOrCreateSessionId();
