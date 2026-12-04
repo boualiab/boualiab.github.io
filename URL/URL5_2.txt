@@ -1,2 +1,2 @@
 ChatGPT multi-agent scheduled task
-https://boualiab.github.io
+https://boualiab.github.io/ai-agent-daily-info-dashboard.html
