@@ -1,2 +1,2 @@
 ChatGPT multi-agent scheduled task
-https://drluarn.github.io/
+https://boualiab.github.io
