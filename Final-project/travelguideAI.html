@@ -1,1 +1,2909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Morocco Travel Guide — Interactive Itinerary, Costs &amp; AI Assistant</title>
+  <meta name="description" content="Interactive English travel guide for visiting Morocco: customizable 3 to 10-day itineraries, budget calculator in EUR and MAD, food, riads, scam alerts, and an instant AI travel assistant." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --crimson: #C1272D;
+      --crimson-dark: #9B1B20;
+      --crimson-soft: rgba(193, 39, 45, 0.09);
+      --emerald: #006233;
+      --emerald-dark: #004A26;
+      --emerald-soft: rgba(0, 98, 51, 0.09);
+      --gold: #C89B3C;
+      --gold-light: #EFE3C2;
+      --sand-bg: #FAF6EE;
+      --ivory: #FFFDF8;
+      --warm-stone: #F1E9DA;
+      --border: #E5D9C3;
+      --ink: #231F20;
+      --ink-muted: #5C534A;
+      --shadow-sm: 0 4px 14px rgba(35, 31, 32, 0.06);
+      --shadow-md: 0 12px 30px rgba(35, 31, 32, 0.09);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: "Playfair Display", Georgia, Cambria, serif;
+    }
 
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--sand-bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Subtle Moroccan Zellij lattice background accent */
+    .zellij-bg {
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(200, 155, 60, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(193, 39, 45, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 75% 85%, rgba(0, 98, 51, 0.06) 0%, transparent 45%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header / Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 253, 248, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 68px;
+      padding: 10px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .flag-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      border-radius: 8px;
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .morocco-flag {
+      display: block;
+      width: 42px;
+      height: 28px;
+      border-radius: 4px;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .nav-links a {
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-links a:hover {
+      background: var(--warm-stone);
+      color: var(--crimson);
+    }
+
+    .nav-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      border: 1px solid rgba(0, 98, 51, 0.22);
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .nav-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 48px 0 36px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4vw, 3.05rem);
+      line-height: 1.12;
+      margin: 0 0 16px;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .hero h1 span.accent-red {
+      color: var(--crimson);
+    }
+
+    .hero h1 span.accent-green {
+      color: var(--emerald);
+    }
+
+    .hero p.lead {
+      font-size: 1.05rem;
+      color: var(--ink-muted);
+      margin: 0 0 22px;
+      max-width: 60ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--crimson);
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.94rem;
+      box-shadow: 0 6px 18px rgba(193, 39, 45, 0.24);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--crimson-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ivory);
+      color: var(--emerald-dark);
+      border: 1.5px solid var(--emerald);
+      padding: 11px 20px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.94rem;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--emerald-soft);
+      transform: translateY(-1px);
+    }
+
+    .hero-facts-card {
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-facts-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--crimson) 0%, var(--gold) 50%, var(--emerald) 100%);
+    }
+
+    .hero-facts-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .hero-facts-header h2 {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      margin: 0;
+    }
+
+    .gold-tag {
+      background: var(--gold-light);
+      color: #6B4E10;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .facts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .fact-item {
+      background: var(--sand-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+    }
+
+    .fact-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .fact-val {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    /* Section Headings */
+    .section {
+      padding: 42px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      margin: 0 0 6px;
+      color: var(--ink);
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Destination Photo Cards */
+    .destinations-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .dest-card {
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dest-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .dest-media {
+      position: relative;
+      height: 195px;
+      overflow: hidden;
+      background: var(--warm-stone);
+    }
+
+    .dest-media img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .dest-card:hover .dest-media img {
+      transform: scale(1.04);
+    }
+
+    .dest-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dest-fallback svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .dest-media-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.04) 35%, rgba(22, 16, 14, 0.72) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px;
+      color: #fff;
+      pointer-events: none;
+    }
+
+    .dest-badge {
+      align-self: flex-start;
+      background: rgba(255, 253, 248, 0.92);
+      color: var(--ink);
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 6px;
+    }
+
+    .dest-media-overlay h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.22rem;
+      line-height: 1.15;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .dest-body {
+      padding: 15px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dest-caption {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .dest-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--emerald-dark);
+    }
+
+    .dest-ask-btn {
+      background: none;
+      border: 1px solid var(--crimson);
+      color: var(--crimson);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .dest-ask-btn:hover {
+      background: var(--crimson);
+      color: #fff;
+    }
+
+    /* Interactive Trip Planner Controls */
+    .planner-box {
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      border: 1.5px solid var(--border);
+      background: var(--sand-bg);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--gold);
+      background: var(--gold-light);
+    }
+
+    .pill-btn.active {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(193, 39, 45, 0.22);
+    }
+
+    .pill-btn.emerald.active {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      box-shadow: 0 4px 12px rgba(0, 98, 51, 0.22);
+    }
+
+    .planner-summary-bar {
+      margin-top: 20px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(193, 39, 45, 0.07), rgba(200, 155, 60, 0.12), rgba(0, 98, 51, 0.07));
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    .summary-route {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .summary-cost {
+      font-weight: 800;
+      color: var(--emerald-dark);
+      background: var(--ivory);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(0, 98, 51, 0.22);
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      background: var(--ivory);
+      color: var(--ink-muted);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      border-color: var(--gold);
+    }
+
+    .tab-btn.active {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #fff;
+      box-shadow: 0 5px 14px rgba(0, 98, 51, 0.22);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Itinerary Cards */
+    .itinerary-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .day-card {
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--crimson);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .day-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .day-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .day-num {
+      background: var(--crimson);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .day-title {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      margin: 0;
+    }
+
+    .day-base {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--emerald-dark);
+      background: var(--emerald-soft);
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+    }
+
+    .day-blocks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .day-slot {
+      background: var(--sand-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.88rem;
+    }
+
+    .slot-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--crimson);
+      margin-bottom: 4px;
+    }
+
+    .day-tip {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .day-tip strong {
+      color: var(--ink);
+    }
+
+    /* Cards & Grids for Food, Riads, Costs, Scams */
+    .cards-2col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .cards-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .info-card {
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .info-card.highlight-tier {
+      border: 2px solid var(--emerald);
+      box-shadow: 0 8px 22px rgba(0, 98, 51, 0.1);
+    }
+
+    .info-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mini-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--warm-stone);
+      color: var(--ink-muted);
+    }
+
+    .mini-tag.red {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+    }
+
+    .mini-tag.green {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+    }
+
+    .mini-tag.gold {
+      background: var(--gold-light);
+      color: #6B4E10;
+    }
+
+    .price-line {
+      font-weight: 800;
+      color: var(--emerald-dark);
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+
+    /* Costs Table & Visual Bar */
+    .costs-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 20px;
+    }
+
+    .cost-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cost-table th,
+    .cost-table td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .cost-table th {
+      background: var(--warm-stone);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      font-weight: 800;
+    }
+
+    .cost-table tr.total-row td {
+      background: var(--emerald-soft);
+      font-weight: 800;
+      color: var(--emerald-dark);
+      border-bottom: none;
+    }
+
+    .cost-bar-wrap {
+      display: flex;
+      height: 16px;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      background: var(--warm-stone);
+      margin: 14px 0;
+    }
+
+    .cost-seg {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .legend-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      display: grid;
+      gap: 7px;
+      font-size: 0.84rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 7px;
+    }
+
+    /* Where to go vs Scams */
+    .compare-col-good {
+      background: var(--ivory);
+      border: 1px solid rgba(0, 98, 51, 0.3);
+      border-top: 5px solid var(--emerald);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .compare-col-warn {
+      background: var(--ivory);
+      border: 1px solid rgba(193, 39, 45, 0.3);
+      border-top: 5px solid var(--crimson);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .compare-item {
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .compare-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .compare-item h4 {
+      margin: 0 0 4px;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+
+    .compare-item p {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--ink-muted);
+    }
+
+    /* AI Travel Assistant */
+    .chat-shell {
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .chat-header {
+      background: linear-gradient(120deg, var(--crimson) 0%, #A11F24 55%, var(--emerald-dark) 100%);
+      color: #fff;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .chat-header-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chat-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .chat-context-badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .quick-prompts {
+      padding: 14px 20px;
+      background: var(--warm-stone);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .quick-prompts-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .quick-btn {
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .quick-btn:hover {
+      border-color: var(--crimson);
+      color: var(--crimson);
+      background: #fff;
+    }
+
+    .chat-messages {
+      height: 360px;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--sand-bg);
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 0.91rem;
+      line-height: 1.55;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--emerald);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg ul {
+      margin: 8px 0 4px;
+      padding-left: 18px;
+    }
+
+    .msg li {
+      margin-bottom: 4px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 10px;
+      padding: 14px 18px;
+      background: var(--ivory);
+      border-top: 1px solid var(--border);
+    }
+
+    .chat-input {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      background: var(--sand-bg);
+      border-radius: var(--radius-pill);
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--emerald);
+      background: #fff;
+    }
+
+    .chat-send-btn {
+      background: var(--crimson);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 0 22px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: background 0.15s ease;
+    }
+
+    .chat-send-btn:hover {
+      background: var(--crimson-dark);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--ivory);
+      padding: 26px 0;
+      margin-top: 28px;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .destinations-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+      .costs-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .hero-grid,
+      .cards-2col,
+      .cards-3col,
+      .day-blocks {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+      .msg {
+        max-width: 94%;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .destinations-grid {
+        grid-template-columns: 1fr;
+      }
+      .facts-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-status-pill {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="zellij-bg">
+
+  <!-- Sticky Navigation Header -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#top" class="brand" aria-label="Morocco Travel Guide Home">
+        <span class="flag-wrap" title="Flag of Morocco">
+          <!-- Crisp SVG Flag of Morocco: Crimson #C1272D field with Emerald #006233 Pentagram -->
+          <svg class="morocco-flag" viewBox="0 0 900 600" role="img" aria-label="Flag of Morocco">
+            <rect width="900" height="600" fill="#C1272D" />
+            <path
+              d="M 450 165 L 529.36 409.23 L 321.60 258.27 L 578.40 258.27 L 370.64 409.23 Z"
+              fill="none"
+              stroke="#006233"
+              stroke-width="24"
+              stroke-linejoin="miter"
+            />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Morocco Travel Guide</span>
+          <span class="brand-sub">Medinas, Atlas Peaks &amp; Sahara Dunes</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#destinations">Destinations</a>
+        <a href="#planner">Trip Planner</a>
+        <a href="#guide-tabs">Itinerary &amp; Costs</a>
+        <a href="#assistant">AI Assistant</a>
+      </nav>
+
+      <div class="nav-status-pill" id="navStatusPill">
+        <span class="nav-status-dot"></span>
+        <span id="navStatusText">7 Days · Mid-Range · Culture &amp; Souks</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Interactive English Travel Companion</div>
+          <h1>
+            Plan Your <span class="accent-red">Morocco</span> Journey with
+            <span class="accent-green">Local Clarity</span>
+          </h1>
+          <p class="lead">
+            Build a realistic day-by-day itinerary tailored to your trip length, budget, and travel style.
+            Compare estimated costs in EUR and Moroccan Dirhams (MAD), explore top riads and street food,
+            avoid common tourist traps, and ask the built-in travel assistant anything.
+          </p>
+          <div class="hero-actions">
+            <a href="#planner" class="btn-primary">Customize Your Trip</a>
+            <a href="#assistant" class="btn-secondary">Ask AI Travel Assistant</a>
+          </div>
+        </div>
+
+        <aside class="hero-facts-card" aria-label="Morocco Quick Travel Facts">
+          <div class="hero-facts-header">
+            <h2>Morocco at a Glance</h2>
+            <span class="gold-tag">1 EUR ≈ 10.8 MAD</span>
+          </div>
+          <div class="facts-grid">
+            <div class="fact-item">
+              <div class="fact-label">Best Seasons</div>
+              <div class="fact-val">Mar–May &amp; Sep–Nov</div>
+            </div>
+            <div class="fact-item">
+              <div class="fact-label">Currency</div>
+              <div class="fact-val">Moroccan Dirham (MAD)</div>
+            </div>
+            <div class="fact-item">
+              <div class="fact-label">High-Speed Rail</div>
+              <div class="fact-val">ONCF &amp; Al Boraq</div>
+            </div>
+            <div class="fact-item">
+              <div class="fact-label">Languages</div>
+              <div class="fact-val">Darija, Amazigh, French</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Iconic Destination Photo Cards -->
+    <section id="destinations" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Iconic Places to Visit in Morocco</h2>
+            <p>Four signature stops that define Morocco’s imperial history, mountain charm, and desert horizon.</p>
+          </div>
+        </div>
+
+        <div class="destinations-grid">
+          <!-- Marrakech -->
+          <article class="dest-card">
+            <div class="dest-media">
+              <div class="dest-fallback" aria-hidden="true">
+                <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <linearGradient id="gMarrakech" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#E67E45" />
+                      <stop offset="55%" stop-color="#C1272D" />
+                      <stop offset="100%" stop-color="#5B1B1D" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="400" height="260" fill="url(#gMarrakech)" />
+                  <circle cx="305" cy="68" r="34" fill="#F9D57B" opacity="0.88" />
+                  <path d="M0 205 Q100 185 200 202 T400 195 L400 260 L0 260 Z" fill="#411618" />
+                  <rect x="166" y="74" width="54" height="145" fill="#9E3A2B" stroke="#F4D399" stroke-width="2" />
+                  <rect x="177" y="48" width="32" height="26" fill="#9E3A2B" stroke="#F4D399" stroke-width="2" />
+                  <polygon points="177,48 193,28 209,48" fill="#C89B3C" />
+                  <path d="M185 118 A8 8 0 0 1 201 118 L201 142 L185 142 Z" fill="#F9D57B" opacity="0.8" />
+                  <path d="M40 260 L40 185 A26 26 0 0 1 92 185 L92 260 Z" fill="#7D2922" />
+                  <path d="M295 260 L295 190 A24 24 0 0 1 343 190 L343 260 Z" fill="#7D2922" />
+                </svg>
+              </div>
+              <img
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Koutoubia_Mosque,Marrakech,Morocco.jpg?width=800"
+                alt="Koutoubia Mosque and palm gardens in Marrakech, Morocco"
+                loading="lazy"
+                onerror="handleImageError(this)"
+              />
+              <div class="dest-media-overlay">
+                <span class="dest-badge">The Red City</span>
+                <h3>Marrakech</h3>
+              </div>
+            </div>
+            <div class="dest-body">
+              <p class="dest-caption">
+                Labyrinthine souks, Bahia Palace, Ben Youssef Madrasa, Majorelle gardens, and the lively dusk food stalls of Jemaa el-Fnaa.
+              </p>
+              <div class="dest-meta">
+                <span>Ideal stay: 2–3 nights</span>
+                <button type="button" class="dest-ask-btn" onclick="askAboutDestination('Marrakech')">Ask Guide</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Chefchaouen -->
+          <article class="dest-card">
+            <div class="dest-media">
+              <div class="dest-fallback" aria-hidden="true">
+                <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <linearGradient id="gChef" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#3B82C4" />
+                      <stop offset="60%" stop-color="#1D5B9B" />
+                      <stop offset="100%" stop-color="#0F3561" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="400" height="260" fill="url(#gChef)" />
+                  <polygon points="0,120 130,55 260,115 400,50 400,260 0,260" fill="#184C84" opacity="0.7" />
+                  <rect x="40" y="95" width="120" height="165" fill="#4BA3E3" />
+                  <rect x="235" y="85" width="125" height="175" fill="#2E7BC1" />
+                  <path d="M160 260 L235 260 L235 125 L160 125 Z" fill="#77BDF0" />
+                  <rect x="160" y="232" width="75" height="10" fill="#DDF0FF" />
+                  <rect x="166" y="206" width="63" height="10" fill="#CBE7FC" />
+                  <rect x="172" y="180" width="51" height="10" fill="#B6DCFA" />
+                  <path d="M72 205 A22 26 0 0 1 116 205 L116 250 L72 250 Z" fill="#0E345E" stroke="#E5F4FF" stroke-width="3" />
+                  <circle cx="275" cy="180" r="11" fill="#C1272D" />
+                  <circle cx="310" cy="196" r="10" fill="#006233" />
+                </svg>
+              </div>
+              <img
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/2018_01_(Blue)_-_Chaouen.jpg?width=800"
+                alt="Blue-painted medina alleyways in Chefchaouen, Rif Mountains"
+                loading="lazy"
+                onerror="handleImageError(this)"
+              />
+              <div class="dest-media-overlay">
+                <span class="dest-badge">Blue Pearl</span>
+                <h3>Chefchaouen</h3>
+              </div>
+            </div>
+            <div class="dest-body">
+              <p class="dest-caption">
+                Cobalt-washed Rif Mountain stairways, artisan wool workshops, Ras El Maa waterfall, and golden-hour views from the Spanish Mosque.
+              </p>
+              <div class="dest-meta">
+                <span>Ideal stay: 1–2 nights</span>
+                <button type="button" class="dest-ask-btn" onclick="askAboutDestination('Chefchaouen')">Ask Guide</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Sahara Desert / Merzouga -->
+          <article class="dest-card">
+            <div class="dest-media">
+              <div class="dest-fallback" aria-hidden="true">
+                <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <linearGradient id="gSahara" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#1E3050" />
+                      <stop offset="45%" stop-color="#C86A32" />
+                      <stop offset="100%" stop-color="#E7A95A" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="400" height="260" fill="url(#gSahara)" />
+                  <circle cx="95" cy="55" r="4" fill="#FFF8DC" />
+                  <circle cx="170" cy="36" r="2.5" fill="#FFF8DC" />
+                  <circle cx="290" cy="48" r="3" fill="#FFF8DC" />
+                  <circle cx="240" cy="86" r="22" fill="#FBE192" opacity="0.9" />
+                  <path d="M0 175 Q115 112 220 170 T400 150 L400 260 L0 260 Z" fill="#D47D35" />
+                  <path d="M0 205 Q150 150 285 205 T400 190 L400 260 L0 260 Z" fill="#A65320" />
+                  <path d="M180 260 Q285 182 400 220 L400 260 Z" fill="#783513" />
+                </svg>
+              </div>
+              <img
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Dunes_de_Merzouga.jpg?width=800"
+                alt="Golden sand dunes of Erg Chebbi in Merzouga, Sahara Desert"
+                loading="lazy"
+                onerror="handleImageError(this)"
+              />
+              <div class="dest-media-overlay">
+                <span class="dest-badge">Erg Chebbi Dunes</span>
+                <h3>Sahara / Merzouga</h3>
+              </div>
+            </div>
+            <div class="dest-body">
+              <p class="dest-caption">
+                Towering apricot dunes up to 150m high, camel treks at sunset, Amazigh campfires, Gnaoua music in Khamlia, and vast Milky Way skies.
+              </p>
+              <div class="dest-meta">
+                <span>Ideal stay: 1–2 nights</span>
+                <button type="button" class="dest-ask-btn" onclick="askAboutDestination('Sahara Merzouga')">Ask Guide</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Fes -->
+          <article class="dest-card">
+            <div class="dest-media">
+              <div class="dest-fallback" aria-hidden="true">
+                <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <linearGradient id="gFes" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#196F48" />
+                      <stop offset="55%" stop-color="#006233" />
+                      <stop offset="100%" stop-color="#8B5A2B" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="400" height="260" fill="url(#gFes)" />
+                  <rect x="65" y="45" width="270" height="215" rx="6" fill="#E8DCC4" />
+                  <path d="M135 260 L135 140 A65 65 0 0 1 265 140 L265 260 Z" fill="#006233" stroke="#C89B3C" stroke-width="6" />
+                  <path d="M155 260 L155 152 A45 45 0 0 1 245 152 L245 260 Z" fill="#231F20" />
+                  <circle cx="110" cy="175" r="18" fill="#C1272D" />
+                  <circle cx="110" cy="218" r="18" fill="#D49A2A" />
+                  <circle cx="290" cy="175" r="18" fill="#C89B3C" />
+                  <circle cx="290" cy="218" r="18" fill="#006233" />
+                </svg>
+              </div>
+              <img
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Bab_Bou_Jeloud_(Fes,_Marocco).jpg?width=800"
+                alt="Bab Bou Jeloud Blue Gate and Fes el-Bali historic medina"
+                loading="lazy"
+                onerror="handleImageError(this)"
+              />
+              <div class="dest-media-overlay">
+                <span class="dest-badge">Spiritual Capital</span>
+                <h3>Fes</h3>
+              </div>
+            </div>
+            <div class="dest-body">
+              <p class="dest-caption">
+                The world’s largest car-free medieval medina (Fes el-Bali), Al-Qarawiyyin library, Chouara leather tanneries, and zellij pottery studios.
+              </p>
+              <div class="dest-meta">
+                <span>Ideal stay: 2 nights</span>
+                <button type="button" class="dest-ask-btn" onclick="askAboutDestination('Fes')">Ask Guide</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trip Configurator & Tabs -->
+    <section id="planner" class="section" style="padding-top: 12px;">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Customize Your Morocco Trip</h2>
+            <p>Select your duration, budget tier, and primary focus — every tab and the AI assistant updates automatically.</p>
+          </div>
+        </div>
+
+        <div class="planner-box">
+          <div class="controls-grid">
+            <div class="control-group">
+              <label>1. Trip Duration</label>
+              <div class="pill-group" id="durationControls">
+                <button type="button" class="pill-btn" data-days="3">3 Days</button>
+                <button type="button" class="pill-btn" data-days="5">5 Days</button>
+                <button type="button" class="pill-btn active" data-days="7">7 Days</button>
+                <button type="button" class="pill-btn" data-days="10">10 Days</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>2. Budget Level</label>
+              <div class="pill-group" id="budgetControls">
+                <button type="button" class="pill-btn emerald" data-budget="budget">Budget</button>
+                <button type="button" class="pill-btn emerald active" data-budget="midrange">Mid-Range</button>
+                <button type="button" class="pill-btn emerald" data-budget="comfort">Comfort</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>3. Travel Focus</label>
+              <div class="pill-group" id="focusControls">
+                <button type="button" class="pill-btn active" data-focus="culture">Culture &amp; Souks</button>
+                <button type="button" class="pill-btn" data-focus="food">Food &amp; Riads</button>
+                <button type="button" class="pill-btn" data-focus="desert">Desert &amp; Adventure</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="planner-summary-bar" id="plannerSummaryBar">
+            <span class="summary-route" id="summaryRoute">Route: Marrakech → Atlas &amp; Ait Benhaddou → Merzouga Sahara → Fes</span>
+            <span class="summary-cost" id="summaryCost">Est. Total: €980 / 10,584 MAD (excl. flights)</span>
+          </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div id="guide-tabs" class="tabs-bar" role="tablist" aria-label="Travel guide sections">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="itinerary">
+            Day-by-Day Itinerary
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="food">
+            Food &amp; Where to Eat
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="hotels">
+            Top-Rated Hotels / Riads
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="costs">
+            Estimated Costs (EUR &amp; MAD)
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="scams">
+            Where to Go vs. Scams to Avoid
+          </button>
+        </div>
+
+        <!-- Tab 1: Day-by-Day Itinerary -->
+        <div id="panel-itinerary" class="tab-panel active" role="tabpanel">
+          <div id="itineraryContent" class="itinerary-list"></div>
+        </div>
+
+        <!-- Tab 2: Food & Where to Eat -->
+        <div id="panel-food" class="tab-panel" role="tabpanel">
+          <div id="foodContent"></div>
+        </div>
+
+        <!-- Tab 3: Top-Rated Hotels / Riads -->
+        <div id="panel-hotels" class="tab-panel" role="tabpanel">
+          <div id="hotelsContent"></div>
+        </div>
+
+        <!-- Tab 4: Estimated Costs -->
+        <div id="panel-costs" class="tab-panel" role="tabpanel">
+          <div id="costsContent"></div>
+        </div>
+
+        <!-- Tab 5: Where to Go vs. Scams to Avoid -->
+        <div id="panel-scams" class="tab-panel" role="tabpanel">
+          <div id="scamsContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Travel Chat Assistant -->
+    <section id="assistant" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>AI Morocco Travel Assistant</h2>
+            <p>Instant, context-aware answers calibrated to your selected trip duration, budget, and travel focus.</p>
+          </div>
+        </div>
+
+        <div class="chat-shell">
+          <div class="chat-header">
+            <div class="chat-header-title">
+              <div class="chat-avatar">MA</div>
+              <div>
+                <div style="font-weight: 800; font-size: 1rem;">Atlas Concierge · Morocco Guide</div>
+                <div style="font-size: 0.8rem; opacity: 0.9;">Works offline &amp; immediately in browser · English responses</div>
+              </div>
+            </div>
+            <div class="chat-context-badge" id="chatContextBadge">Context: 7 Days · Mid-Range · Culture &amp; Souks</div>
+          </div>
+
+          <div class="quick-prompts">
+            <span class="quick-prompts-label">Quick Ask:</span>
+            <button type="button" class="quick-btn" onclick="sendQuickPrompt('Summarize my itinerary and route')">Summarize my itinerary</button>
+            <button type="button" class="quick-btn" onclick="sendQuickPrompt('How much cash in MAD and EUR do I need?')">Cash &amp; budget in MAD</button>
+            <button type="button" class="quick-btn" onclick="sendQuickPrompt('What scams should I avoid in Marrakech and Fes?')">Scams to avoid</button>
+            <button type="button" class="quick-btn" onclick="sendQuickPrompt('Should I take ONCF trains or a private driver?')">Trains vs. driver</button>
+            <button type="button" class="quick-btn" onclick="sendQuickPrompt('What should I pack and wear?')">Dress code &amp; packing</button>
+            <button type="button" class="quick-btn" onclick="sendQuickPrompt('What are the best dishes and safe food tips?')">Food &amp; water safety</button>
+          </div>
+
+          <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+
+          <form class="chat-form" id="chatForm">
+            <input
+              type="text"
+              id="chatInput"
+              class="chat-input"
+              placeholder="Ask about Merzouga desert camps, tipping, SIM cards, bargaining, weather, safety..."
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="chat-send-btn">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <svg style="width: 27px; height: 18px; border-radius: 2px;" viewBox="0 0 900 600" aria-hidden="true">
+          <rect width="900" height="600" fill="#C1272D" />
+          <path d="M 450 165 L 529.36 409.23 L 321.60 258.27 L 578.40 258.27 L 370.64 409.23 Z" fill="none" stroke="#006233" stroke-width="26" />
+        </svg>
+        <strong>Morocco Travel Guide</strong> — Single-file static guide ready for GitHub Pages.
+      </div>
+      <div>Exchange reference: 1 EUR ≈ 10.8 MAD · Prices exclude international airfare.</div>
+    </div>
+  </footer>
+
+  <script>
+    // Safe fallback handler so no broken image icon ever appears
+    function handleImageError(img) {
+      if (!img) return;
+      img.style.display = "none";
+      img.setAttribute("aria-hidden", "true");
+    }
+
+    // Core Application State
+    const state = {
+      days: 7,
+      budget: "midrange", // budget | midrange | comfort
+      focus: "culture",   // culture | food | desert
+      activeTab: "itinerary"
+    };
+
+    const EUR_TO_MAD = 10.8;
+
+    const BUDGET_META = {
+      budget: {
+        label: "Budget",
+        perDayEur: 62,
+        breakdown: { lodging: 22, food: 16, transport: 12, activities: 7, extras: 5 },
+        summaryNote: "Hostels or simple family riads, street food & local cafes, CTM buses & 2nd-class ONCF trains, shared desert tours."
+      },
+      midrange: {
+        label: "Mid-Range",
+        perDayEur: 140,
+        breakdown: { lodging: 62, food: 30, transport: 22, activities: 16, extras: 10 },
+        summaryNote: "Boutique courtyard riads, sit-down terrace dining, 1st-class trains & private transfers where needed, private desert camp tent."
+      },
+      comfort: {
+        label: "Comfort",
+        perDayEur: 285,
+        breakdown: { lodging: 145, food: 52, transport: 45, activities: 28, extras: 15 },
+        summaryNote: "Luxury heritage riads & 5-star kasbahs, fine dining & cooking classes, private driver/SUV, curated licensed private guides."
+      }
+    };
+
+    const FOCUS_META = {
+      culture: {
+        label: "Culture & Souks",
+        badge: "Architecture, Artisans & Imperial History"
+      },
+      food: {
+        label: "Food & Riads",
+        badge: "Culinary Tours, Street Eats & Courtyard Sanctuaries"
+      },
+      desert: {
+        label: "Desert & Adventure",
+        badge: "Atlas Passes, Gorges, Kasbahs & Sahara Dunes"
+      }
+    };
+
+    // Itinerary Templates by Duration (3, 5, 7, 10 Days)
+    // Each day adapts its emphasis dynamically based on state.focus and state.budget
+    const ITINERARIES = {
+      3: {
+        route: {
+          culture: "Marrakech → Atlas Foothills → Marrakech",
+          food: "Marrakech Medina → Mellah Spice Souks → Palmeraie / Ourika",
+          desert: "Marrakech → Ait Benhaddou & High Atlas → Agafay Desert"
+        },
+        days: [
+          {
+            day: 1,
+            title: "Marrakech Imperial Landmarks & Souks",
+            base: "Marrakech",
+            morning: {
+              culture: "Tour the 14th-century Ben Youssef Madrasa and Bahia Palace right at 09:00 opening to beat crowds.",
+              food: "Start with fresh msemen flatbread and mint tea on a rooftop, then walk the Mellah spice market with an official food guide.",
+              desert: "Walk through Koutoubia Mosque gardens, then browse Berber carpet & leather cooperatives in the northern medina."
+            },
+            afternoon: {
+              culture: "Explore Souk Semmarine, dyers’ alley, and Marrakech Museum; pause for mint tea overlooking Rahba Kedima.",
+              food: "Enjoy slow-cooked lamb tanjia in a historic clay pot oven, followed by a guided street-food tasting walk.",
+              desert: "Visit Saadian Tombs and pack light layers for tomorrow’s High Atlas mountain crossing."
+            },
+            evening: {
+              culture: "Watch sunset from a Jemaa el-Fnaa terrace before strolling past storytellers and food stalls.",
+              food: "Dine on grilled brochettes and harira soup at a trusted sit-down stall (or book a riad tasting menu).",
+              desert: "Early riad dinner and hammam scrub to recharge before heading into the mountains."
+            },
+            tip: "Download offline maps (Maps.me or Google Maps offline) before entering the Marrakech souks."
+          },
+          {
+            day: 2,
+            title: "Atlas Mountains or Agafay Dunes Day Loop",
+            base: "Marrakech / Agafay",
+            morning: {
+              culture: "Visit Jardin Majorelle & Yves Saint Laurent Museum (pre-booked morning slot), then explore artisanal Gueliz.",
+              food: "Join a hands-on Moroccan tagine & couscous cooking class including a fresh market ingredient shop.",
+              desert: "Cross the Tizi n’Tichka pass (2,260m) to UNESCO-listed Ait Benhaddou ksar, or hike Imlil trails under Mount Toubkal."
+            },
+            afternoon: {
+              culture: "Stroll El Badi Palace ruins and watch storks nesting on the rammed-earth ramparts.",
+              food: "Taste local olive oils, saffron, and amlou (argan-almond spread) while relaxing in your riad courtyard.",
+              desert: "Head to the stone dunes of Agafay Desert (45 min from Marrakech) for camel riding or quad biking."
+            },
+            evening: {
+              culture: "Traditional Moroccan dinner with live oud music in the Mouassine quarter.",
+              food: "Chef’s multi-course pastilla and roasted lamb shoulder dinner in a lantern-lit courtyard.",
+              desert: "Stargazing campfire dinner under Berber tents in Agafay (or return to Marrakech by 21:30)."
+            },
+            tip: "Skip 3-day Merzouga Sahara tours if you only have 3 days total — driving 18+ hours leaves no time to enjoy Morocco."
+          },
+          {
+            day: 3,
+            title: "Hidden Courtyards, Hammam & Departure",
+            base: "Marrakech",
+            morning: {
+              culture: "Quiet morning at Le Jardin Secret and the Photography Museum (Maison de la Photographie) rooftop.",
+              food: "Visit a traditional communal wood-fired bakery (ferran) and pick up almond gazelle horns for the flight home.",
+              desert: "Sunrise coffee overlooking the Atlas horizon, then a gentle morning stroll through Agdal Gardens."
+            },
+            afternoon: {
+              culture: "Bargain calmly for final ceramics or brass lamps at Ensemble Artisanal (fixed-price benchmark first!).",
+              food: "Book a relaxing argan-oil hammam ritual and savor one last rooftop avocado smoothie or mint tea.",
+              desert: "Last-minute souvenir stop at Ensemble Artisanal before your airport transfer."
+            },
+            evening: {
+              culture: "Transfer to Marrakech Menara Airport (RAK) 2.5 hours prior to departure.",
+              food: "Transfer to Marrakech Menara Airport (RAK) with packed Moroccan pastries.",
+              desert: "Transfer to Marrakech Menara Airport (RAK) 2.5 hours prior to departure."
+            },
+            tip: "Airport petit taxis charge a fixed zone rate or should use the meter; agree on ~70–120 MAD daytime to the medina."
+          }
+        ]
+      },
+      5: {
+        route: {
+          culture: "Marrakech (2n) → Train to Fes (2n) → Chefchaouen or Casablanca",
+          food: "Marrakech (2n) → Fes Culinary Capital (2n) → Meknes / Departure",
+          desert: "Marrakech → Ait Benhaddou → Dades Gorge → Merzouga Sahara → Marrakech/Fes"
+        },
+        days: [
+          {
+            day: 1,
+            title: "Arrival & First Taste of Marrakech Medina",
+            base: "Marrakech",
+            morning: {
+              culture: "Check into your medina riad, sip welcome mint tea, and orient yourself around Koutoubia Mosque.",
+              food: "Settle into a courtyard riad and kick off with a freshly squeezed orange juice and spiced olive snack.",
+              desert: "Arrive in Marrakech, confirm tomorrow’s Atlas transport logistics, and stroll Koutoubia palm gardens."
+            },
+            afternoon: {
+              culture: "Explore Ben Youssef Madrasa and the winding souk guilds (leather, lanterns, carpets).",
+              food: "Guided street-food crawl through Mellah spice alleys: chebakia, sfenj, and slow-roasted mechoui.",
+              desert: "Browse Jemaa el-Fnaa fringes and grab breathable linen or a cotton headscarf for the desert."
+            },
+            evening: {
+              culture: "Rooftop dinner overlooking Jemaa el-Fnaa’s lantern glow and street musicians.",
+              food: "Traditional dinner featuring chicken pastilla (sweet-savory filo pie) and lemon olive tagine.",
+              desert: "Early night after dinner so you are rested for an 08:00 mountain departure."
+            },
+            tip: "Ask your riad to arrange your first airport pickup (~150–200 MAD) so a porter walks you straight to the door."
+          },
+          {
+            day: 2,
+            title: "Palaces, Gardens & Artisan Quarter (or High Atlas)",
+            base: "Marrakech / Dades",
+            morning: {
+              culture: "Tour Bahia Palace & Saadian Tombs early, then walk through the historic Kasbah district.",
+              food: "Half-day Moroccan cooking class: shop for preserved lemons and ras el hanout, then cook your own tagine.",
+              desert: "Drive over the dramatic Tizi n’Tichka mountain pass (2,260m) with photo stops above terraced Amazigh valleys."
+            },
+            afternoon: {
+              culture: "Visit Jardin Majorelle and the Berber Museum in Ville Nouvelle.",
+              food: "Unwind in your riad plunge pool or visit a traditional steam hammam.",
+              desert: "Explore UNESCO mud-brick kasbah Ait Benhaddou and continue via Ouarzazate to Dades Valley."
+            },
+            evening: {
+              culture: "Sunset drinks in Gueliz followed by contemporary Moroccan cuisine.",
+              food: "Reserve a candlelit riad dinner celebrating local Fassi and Marrakchi specialties.",
+              desert: "Dinner overlooking the Monkey Fingers rock formations in a Dades canyon guesthouse."
+            },
+            tip: "Keep small 10 and 20 MAD notes handy for roadside cafés, restrooms, and tips."
+          },
+          {
+            day: 3,
+            title: "Rail Journey North to Fes (or Into the Sahara)",
+            base: "Fes / Merzouga",
+            morning: {
+              culture: "Board the comfortable ONCF train from Marrakech to Fes (~6.5 hrs via Casablanca, scenic rolling plains).",
+              food: "Board the morning ONCF train to Fes; grab a station espresso and watch olive groves pass by.",
+              desert: "Walk inside Todra Gorge’s 300-meter limestone canyon walls before heading east toward Erfoud."
+            },
+            afternoon: {
+              culture: "Arrive at Bab Bou Jeloud (The Blue Gate) in Fes and take an orientation stroll along Talaa Kebira.",
+              food: "Check into a restored Fes palace riad and sample Fassi almond sweets with afternoon mint tea.",
+              desert: "Reach Merzouga at the edge of Erg Chebbi; swap luggage for an overnight pack and ride camels into the dunes."
+            },
+            evening: {
+              culture: "Quiet dinner on a medina terrace hearing the evening call to prayer echo across rooftops.",
+              food: "Savor slow-cooked Fassi beef & prune tagine in an ornate zellij-tiled dining room.",
+              desert: "Watch sunset turn the dunes crimson, eat tagine by the campfire, and listen to Amazigh drumming under stars."
+            },
+            tip: "Book 1st-class ONCF train seats at oncf-voyages.ma for reserved seating and AC comfort."
+          },
+          {
+            day: 4,
+            title: "Fes el-Bali Medina & Chouara Tanneries (or Return Scenic Drive)",
+            base: "Fes / Ouarzazate",
+            morning: {
+              culture: "Hire an official licensed guide for Fes el-Bali: Al-Qarawiyyin, Bou Inania Madrasa, and Chouara Tanneries.",
+              food: "Fes souk food tour: taste khobz baked in communal ovens, camel-meat kofta, and prickly pear.",
+              desert: "Wake for Sahara sunrise over Erg Chebbi, breakfast at camp, and return by 4x4 to Merzouga."
+            },
+            afternoon: {
+              culture: "Visit Seffarine metalworkers square and a traditional zellij mosaic pottery cooperative.",
+              food: "Afternoon tea at a historic medina garden cafe such as Ruined Garden or Café Clock.",
+              desert: "Drive west through the Draa Valley palm oases or Ziz Valley (if ending in Fes) toward Ouarzazate."
+            },
+            evening: {
+              culture: "Climb to the Marinid Tombs at dusk for panoramic twilight views over the entire medina bowl.",
+              food: "Try traditional Fassi harira, briouats, and caramelized quince dishes at a local family table.",
+              desert: "Relax by the kasbah pool in Ouarzazate or Skoura Oasis."
+            },
+            tip: "Only use guides displaying an official blue Ministry of Tourism badge — ignore street youths offering 'shortcuts'."
+          },
+          {
+            day: 5,
+            title: "Mornings in the Medina & Departure",
+            base: "Fes / Marrakech",
+            morning: {
+              culture: "Stroll Batha Museum gardens or royal palace brass doors (Fes el-Jdid) before airport transfer.",
+              food: "Pick up saffron, aged olives, and handmade ceramics before heading to the airport or train station.",
+              desert: "Cross the High Atlas back to Marrakech (or arrive in Fes via Cedar Forest of Azrou) by late afternoon."
+            },
+            afternoon: {
+              culture: "Depart from Fes-Saïs (FEZ) or take an afternoon train to Casablanca CMN.",
+              food: "Depart via Fes-Saïs (FEZ) or train onward to Casablanca CMN.",
+              desert: "Final shopping stroll in Marrakech medina or direct transfer to RAK airport."
+            },
+            evening: {
+              culture: "Flight home with memories of two iconic imperial cities.",
+              food: "Flight home with packed spice blends and recipes.",
+              desert: "Evening departure from Marrakech or Fes."
+            },
+            tip: "If flying out on Day 5 evening after a desert return, add a buffer night or book a late-night flight."
+          }
+        ]
+      },
+      7: {
+        route: {
+          culture: "Marrakech (2n) → Dades (1n) → Merzouga Sahara (1n) → Fes (2n) → Chefchaouen/Casablanca",
+          food: "Marrakech (3n) → Essaouira Coast (1n) → Fes Culinary Medina (2n)",
+          desert: "Marrakech (2n) → Ait Benhaddou & Dades (1n) → Merzouga (2n) → Fes (1n)"
+        },
+        days: [
+          {
+            day: 1,
+            title: "Arrive in Marrakech & Evening Square Magic",
+            base: "Marrakech",
+            morning: {
+              culture: "Arrive at RAK airport, check into your riad in the medina, and relax over welcome mint tea.",
+              food: "Arrive in Marrakech, drop bags at your boutique riad, and enjoy an introductory tagine lunch.",
+              desert: "Arrive in Marrakech, settle in, and check your daypack layers for the High Atlas and Sahara."
+            },
+            afternoon: {
+              culture: "Walk the shaded paths of Koutoubia Gardens and orient yourself along Souk Semmarine.",
+              food: "Browse the Mellah spice stalls and stock up on dried figs, dates, and Moroccan almonds.",
+              desert: "Visit Bahia Palace and pick up polarized sunglasses or a desert scarf in the souks."
+            },
+            evening: {
+              culture: "Watch Jemaa el-Fnaa come alive at dusk from a balcony terrace with harira soup.",
+              food: "Guided Marrakech evening street-food walk tasting snail broth (optional!), msemen, and spiced lamb.",
+              desert: "Early dinner in the medina before tomorrow’s morning departure across the mountains."
+            },
+            tip: "Get a local Maroc Telecom or Orange eSIM/SIM at the airport arrivals hall (~100 MAD for 10GB+)."
+          },
+          {
+            day: 2,
+            title: "Marrakech Palaces, Madrasa & Artisans",
+            base: "Marrakech",
+            morning: {
+              culture: "Visit Ben Youssef Madrasa and Bahia Palace early before tour buses arrive.",
+              food: "Morning market tour and private or small-group cooking class making preserved-lemon chicken tagine.",
+              desert: "Explore Ben Youssef Madrasa and Jardin Majorelle before an afternoon hammam."
+            },
+            afternoon: {
+              culture: "Discover Le Jardin Secret and the photography archive at Maison de la Photographie.",
+              food: "Long, leisurely mint-tea break and traditional argan-oil hammam scrub.",
+              desert: "Tour Saadian Tombs and El Badi Palace, then pack an overnight bag for the road east."
+            },
+            evening: {
+              culture: "Dinner at a courtyard restaurant in Dar El Bacha with live Andalusian music.",
+              food: "Fine Moroccan tasting menu featuring lamb shoulder mechoui and orange-blossom milk pastilla.",
+              desert: "Light early dinner so you are ready for an 07:30 pickup."
+            },
+            tip: "Pre-book Jardin Majorelle tickets online — walk-up queues often sell out."
+          },
+          {
+            day: 3,
+            title: "High Atlas Crossing & Ait Benhaddou",
+            base: "Dades Valley / Essaouira",
+            morning: {
+              culture: "Cross the Tizi n’Tichka pass (2,260m) with sweeping views of Amazigh stone villages.",
+              food: "Option A: Drive to breezy Essaouira on the Atlantic coast (2.5 hrs) and visit an argan women’s cooperative.",
+              desert: "Cross the High Atlas via Tizi n’Tichka and stop at the hidden Telouet Kasbah ruin."
+            },
+            afternoon: {
+              culture: "Explore the fortified UNESCO clay ksar of Ait Benhaddou and continue through Skoura’s Valley of Roses.",
+              food: "Choose fresh Atlantic sea bream, sardines, and calamari straight off the Essaouira port grills.",
+              desert: "Climb to the top granary of Ait Benhaddou for panoramic views over the Ounila Valley."
+            },
+            evening: {
+              culture: "Overnight in a dramatic canyon guesthouse in Dades Valley.",
+              food: "Sunset walk on Essaouira’s 18th-century Skala ramparts, followed by coastal seafood tagine.",
+              desert: "Check into a Dades Gorge kasbah and dine on warm Berber tagine."
+            },
+            tip: "Motion-sickness tablets help on the winding Tizi n’Tichka hairpin bends."
+          },
+          {
+            day: 4,
+            title: "Todra Gorge & Camel Trek into Erg Chebbi",
+            base: "Merzouga Sahara",
+            morning: {
+              culture: "Walk along the rushing river floor inside Todra Gorge’s sheer red canyon walls.",
+              food: "Slow morning in Essaouira’s laid-back blue-and-white medina, then afternoon train/transfer toward Fes.",
+              desert: "Hike the rim trail above Todra Gorge before descending toward palm-lined oases."
+            },
+            afternoon: {
+              culture: "Pass Erfoud’s fossil workshops and reach Merzouga’s dunes by 16:30 for a golden-hour camel ride.",
+              food: "Arrive in Fes by evening and unwind in a serene historic palace riad.",
+              desert: "Ride camels (or 4x4) deep into Erg Chebbi’s 150m dunes and try sandboarding before sunset."
+            },
+            evening: {
+              culture: "Dinner, campfire stories, and starry Sahara skies at your desert camp.",
+              food: "Fassi welcoming dinner with seven-vegetable couscous and spiced carrot salads.",
+              desert: "Berber drums around the campfire and astrophotography under zero light pollution."
+            },
+            tip: "Even in spring/autumn, desert nights drop sharply — bring a warm fleece for camp."
+          },
+          {
+            day: 5,
+            title: "Sahara Sunrise & Ziz Valley Road to Fes",
+            base: "Fes / Merzouga",
+            morning: {
+              culture: "Watch sunrise over the dunes, then drive north through Ziz Valley’s lush date palm canyon.",
+              food: "Half-day guided exploration of Fes el-Bali’s spice souks, olive stalls, and honey shops.",
+              desert: "Sunrise camel ride; stay a second day in Merzouga to visit nomadic families and Khamlia Gnaoua musicians (or drive north to Fes)."
+            },
+            afternoon: {
+              culture: "Spot wild Barbary macaques in the Cedar Forest of Azrou and pass alpine-style Ifrane.",
+              food: "Taste traditional Fassi street snacks (bissara fava bean soup & khlea) in Talaa Kebira.",
+              desert: "Scenic 4x4 desert loop past black volcanic hammada plateaus and desert lakes (if seasonal), or reach Fes by dusk."
+            },
+            evening: {
+              culture: "Check into your Fes el-Bali riad and enjoy a restorative shower and tagine.",
+              food: "Join an intimate Fassi culinary workshop making handmade couscous and briouats.",
+              desert: "Arrive in Fes el-Bali for a hearty dinner in an ancestral courtyard."
+            },
+            tip: "Ask your driver for a quick stop at the Ziz Valley panoramic lookout — it’s one of Morocco’s best photos."
+          },
+          {
+            day: 6,
+            title: "Fes el-Bali Medina & Artisans",
+            base: "Fes",
+            morning: {
+              culture: "Licensed guided tour of Fes el-Bali: Al-Qarawiyyin (founded 859 CE), Attarine Madrasa, and Chouara Tanneries.",
+              food: "Coffee and almond pastries at a historic Fassi terrace before wandering the copper & spice alleys.",
+              desert: "Morning guided walking tour of Fes el-Bali’s Blue Gate, Attarine Madrasa, and leather tanneries."
+            },
+            afternoon: {
+              culture: "Visit a ceramic & zellij tile workshop outside the medina walls and browse silk weavers.",
+              food: "Lunch at a heritage courtyard spot serving pigeon or chicken pastilla and pomegranate salads.",
+              desert: "Relax at a traditional Fes hammam or climb up to the Marinid Tombs at golden hour."
+            },
+            evening: {
+              culture: "Golden hour at the Marinid Tombs followed by a rooftop dinner overlooking Fes.",
+              food: "Farewell multi-course Moroccan feast with mint tea poured from shoulder height.",
+              desert: "Farewell dinner celebrating your coast-to-dunes-to-medina loop."
+            },
+            tip: "Carry a sprig of fresh mint when overlooking the Chouara Tanneries — it naturally masks the dye-vat scent."
+          },
+          {
+            day: 7,
+            title: "Chefchaouen Day Excursion or Casablanca Departure",
+            base: "Fes / Casablanca",
+            morning: {
+              culture: "Take the morning ONCF train to Casablanca (visit Hassan II Mosque oceanfront) or fly out from Fes (FEZ).",
+              food: "Pick up fresh saffron, argan oil, and almond pastries before taking the train to Casablanca.",
+              desert: "Scenic morning transfer from Fes toward Casablanca CMN airport (or add a day for Chefchaouen)."
+            },
+            afternoon: {
+              culture: "Tour the breathtaking Hassan II Mosque interior (non-Muslims welcome on guided tours!).",
+              food: "Final lunch along Casablanca’s Corniche before airport check-in.",
+              desert: "Relaxed lunch before transferring to Casablanca CMN or Fes FEZ airport."
+            },
+            evening: {
+              culture: "Evening flight departure from Casablanca CMN or Fes FEZ.",
+              food: "Evening flight home.",
+              desert: "Evening flight departure."
+            },
+            tip: "Check Hassan II Mosque guided tour times (typically 09:00, 10:00, 11:00, 14:00, closed Fridays midday)."
+          }
+        ]
+      },
+      10: {
+        route: {
+          culture: "Casablanca → Rabat → Chefchaouen (2n) → Fes (2n) → Merzouga (1n) → Dades (1n) → Marrakech (2n)",
+          food: "Marrakech (3n) → Essaouira (2n) → Fes (2n) → Chefchaouen (2n) → Rabat",
+          desert: "Marrakech (2n) → Toubkal Foothills (1n) → Ait Benhaddou & Dades (1n) → Merzouga (2n) → Fes (2n) → Chefchaouen (1n)"
+        },
+        days: [
+          {
+            day: 1,
+            title: "Casablanca Arrival & Hassan II Mosque",
+            base: "Casablanca / Rabat",
+            morning: {
+              culture: "Land at Casablanca CMN, take the airport train in, and tour the oceanfront Hassan II Mosque.",
+              food: "Land in Marrakech or Casablanca; start with seafood along the Atlantic or a spiced medina lunch.",
+              desert: "Land in Marrakech, check into your riad, and take an easy walk around Koutoubia Gardens."
+            },
+            afternoon: {
+              culture: "Catch the quick 1-hour ONCF train north to Rabat, Morocco’s calm coastal capital.",
+              food: "Explore Rabat’s Art Deco avenues and Kasbah of the Udayas overlooking the Bou Regreg river.",
+              desert: "Explore Ben Youssef Madrasa and Jemaa el-Fnaa’s craft stalls."
+            },
+            evening: {
+              culture: "Mint tea and almond cookies at Café Maure inside the Udayas gardens.",
+              food: "Dine on fresh grilled sea bass in Rabat’s historic medina.",
+              desert: "Street-food dinner at Jemaa el-Fnaa and early rest."
+            },
+            tip: "Rabat is relaxed, spotless, and ideal for easing gently into Moroccan culture on Day 1."
+          },
+          {
+            day: 2,
+            title: "Rabat Heritage & Rif Mountains to Chefchaouen",
+            base: "Chefchaouen",
+            morning: {
+              culture: "Visit Hassan Tower and Chellah Roman-Marinid ruins before heading into the Rif Mountains.",
+              food: "Morning pastry stroll in Rabat, then scenic drive north into the green Rif valleys.",
+              desert: "Head into the High Atlas village of Imlil (1,740m) for a guided walnut-grove & waterfall hike."
+            },
+            afternoon: {
+              culture: "Arrive in Chefchaouen and wander the serene powder-blue alleys of the medina.",
+              food: "Arrive in Chefchaouen; try local goat cheese (jben) and mountain olive dishes at Plaza Outa el Hammam.",
+              desert: "Have tagine with views of Mount Toubkal (North Africa’s highest peak) before returning or staying overnight."
+            },
+            evening: {
+              culture: "Hike 25 minutes up to the Spanish Mosque for sunset as the Blue Pearl glows below.",
+              food: "Cozy dinner featuring Rif-style lentil stew and warm flatbread.",
+              desert: "Fireside dinner in an Atlas mountain ecolodge (kasbah)."
+            },
+            tip: "Chefchaouen’s alleys are calmest and best for photography between 07:30 and 09:30."
+          },
+          {
+            day: 3,
+            title: "Blue Pearl Slow Morning & Volubilis Roman Ruins",
+            base: "Chefchaouen / Fes",
+            morning: {
+              culture: "Morning stroll past Ras El Maa springs and artisan woven-blanket shops.",
+              food: "Enjoy freshly squeezed orange juice and msemen with honey in a blue courtyard.",
+              desert: "Cross Tizi n’Tichka pass toward UNESCO Ait Benhaddou and Ouarzazate."
+            },
+            afternoon: {
+              culture: "Drive south stopping at Volubilis — remarkably preserved 2nd-century Roman mosaics — and Meknes.",
+              food: "Stop near Meknes to tour Moroccan olive groves or a historic Bekaa-style Meknes vineyard.",
+              desert: "Explore Ait Benhaddou mud-brick towers and Skoura oasis palm groves."
+            },
+            evening: {
+              culture: "Arrive in Fes el-Bali and settle into an ornate heritage riad.",
+              food: "Check into Fes, Morocco’s undisputed culinary capital, for a multi-course Fassi feast.",
+              desert: "Overnight in a Dades Valley canyon kasbah."
+            },
+            tip: "Hire a local guide at Volubilis gate (~150–200 MAD for 1 hr) to bring the mosaics to life."
+          },
+          {
+            day: 4,
+            title: "Fes el-Bali Medina & Chouara Tanneries",
+            base: "Fes",
+            morning: {
+              culture: "Full guided exploration of Fes el-Bali: Bou Inania Madrasa, Al-Qarawiyyin, and leather tanneries.",
+              food: "Fes morning food trail: sample bissara soup, spiced figs, khlea dried beef, and warm sfinge.",
+              desert: "Walk through Todra Gorge’s soaring 300m canyon walls and continue east to the Sahara."
+            },
+            afternoon: {
+              culture: "Watch zellij mosaic artisans chip geometric tiles by hand and stroll the royal palace gates.",
+              food: "Afternoon Fassi cooking workshop learning how to balance cinnamon, saffron, and preserved lemon.",
+              desert: "Arrive in Merzouga and ride camels across Erg Chebbi’s sunset ridges."
+            },
+            evening: {
+              culture: "Dinner on a lantern-lit terrace overlooking Fes’s ancient minarets.",
+              food: "Enjoy the dishes you cooked alongside local mint tea and almond pastries.",
+              desert: "First night in a luxury or Berber desert camp beneath the Milky Way."
+            },
+            tip: "Fes el-Bali has over 9,000 alleys; a licensed guide on your first day prevents endless backtracking."
+          },
+          {
+            day: 5,
+            title: "Middle Atlas Cedars & Ziz Oasis to Sahara",
+            base: "Merzouga Sahara",
+            morning: {
+              culture: "Leave Fes early via alpine Ifrane and Azrou Cedar Forest (look for wild Barbary macaques).",
+              food: "Cross the Atlas Mountains, stopping in Midelt for freshly grilled mountain lamb and apples.",
+              desert: "Spend a full second day exploring Sahara: Khamlia Gnaoua music, nomadic tea visits, and dune 4x4."
+            },
+            afternoon: {
+              culture: "Wind down the dramatic Ziz River palm gorge to reach Merzouga’s Erg Chebbi dunes.",
+              food: "Arrive in Merzouga before sunset and ride camels to camp.",
+              desert: "Sandboarding or relaxing beside desert pools before a second golden sunset."
+            },
+            evening: {
+              culture: "Sunset camel trek, campfire tagine, and Amazigh drums under clear desert skies.",
+              food: "Medfouna (‘Berber pizza’ stuffed with spiced lamb & herbs) and campfire mint tea.",
+              desert: "Quiet stargazing night in Erg Chebbi."
+            },
+            tip: "Try Medfouna in the Rissani/Merzouga oasis region — it is a specialty you rarely find in coastal cities."
+          },
+          {
+            day: 6,
+            title: "Sahara Sunrise, Todra Gorge & Dades Valley",
+            base: "Dades Valley / Fes",
+            morning: {
+              culture: "Sunrise over golden dunes, breakfast at camp, and drive west to the Todra Gorge canyon.",
+              food: "Sunrise coffee in the dunes, then drive through date-palm oases toward Todra Gorge.",
+              desert: "Sunrise camel ride out of Erg Chebbi, then drive north through Ziz Gorge toward Fes."
+            },
+            afternoon: {
+              culture: "Walk along the cool canyon creek in Todra and travel the Road of a Thousand Kasbahs.",
+              food: "Visit a rose-water distillery in Kelaat M’Gouna (Valley of Roses) and taste fig jams.",
+              desert: "Spot Barbary macaques in Azrou cedar forests on your way to Fes el-Bali."
+            },
+            evening: {
+              culture: "Overnight in a Dades canyon guesthouse overlooking dramatic red sandstone cliffs.",
+              food: "Homemade Berber vegetable & saffron tagine in Dades Valley.",
+              desert: "Check into your Fes medina riad and enjoy Fassi dinner."
+            },
+            tip: "May is rose harvest season in Kelaat M’Gouna, filling the valley with Damask rose petals."
+          },
+          {
+            day: 7,
+            title: "Ait Benhaddou & High Atlas to Marrakech",
+            base: "Marrakech / Fes",
+            morning: {
+              culture: "Tour Skoura’s Amridil Kasbah and Ouarzazate’s historic Taourirt Kasbah.",
+              food: "Cross the desert-oasis belt stopping for freshly baked sesame bread and mint tea.",
+              desert: "Guided tour of Fes el-Bali: Al-Qarawiyyin, Attarine Madrasa, and Chouara Tanneries."
+            },
+            afternoon: {
+              culture: "Explore Ait Benhaddou before crossing the High Atlas pass into Marrakech by late afternoon.",
+              food: "Arrive in Marrakech and ease into your riad courtyard.",
+              desert: "Visit Fes pottery cooperatives and relax at the Marinid Tombs at sunset."
+            },
+            evening: {
+              culture: "First evening stroll through Jemaa el-Fnaa and celebratory medina dinner.",
+              food: "Evening street-food tour in Marrakech’s buzzing night market.",
+              desert: "Dinner at a historic Fes terrace overlooking the medina lights."
+            },
+            tip: "Give yourself a light evening after crossing Tizi n’Tichka — mountain drives are tiring."
+          },
+          {
+            day: 8,
+            title: "Marrakech Palaces, Madrasa & Souks",
+            base: "Marrakech / Chefchaouen",
+            morning: {
+              culture: "Tour Ben Youssef Madrasa, Bahia Palace, and Saadian Tombs with an architecture focus.",
+              food: "Morning market walk & Marrakech cooking class making preserved lemon tagine and zaalouk.",
+              desert: "Take the scenic morning transfer north to Chefchaouen, the Blue Pearl."
+            },
+            afternoon: {
+              culture: "Deep dive into specialized souk guilds (leather, brass lanterns, woven rugs) + Maison de la Photographie.",
+              food: "Traditional argan-oil and eucalyptus steam hammam to unwind.",
+              desert: "Wander Chefchaouen’s cobalt staircases and artisan wool workshops."
+            },
+            evening: {
+              culture: "Rooftop dinner overlooking Koutoubia Mosque at sunset.",
+              food: "Tasting menu of slow-cooked lamb tanjia and orange-cinnamon salads.",
+              desert: "Sunset hike to the Spanish Mosque overlooking the Rif Valley."
+            },
+            tip: "Ask artisans in the back alleys how pieces are made — most love demonstrating their craft without pressure."
+          },
+          {
+            day: 9,
+            title: "Essaouira Atlantic Day Trip (or Marrakech Gardens)",
+            base: "Marrakech / Essaouira",
+            morning: {
+              culture: "Day trip (or overnight) to Essaouira: stroll the fortified Portuguese sea ramparts & blue fishing boats.",
+              food: "Head to Essaouira for coastal sea breeze, argan cooperatives, and fresh harbor fish grills.",
+              desert: "Morning stroll in Chefchaouen before taking an afternoon train/transfer toward Casablanca or Marrakech."
+            },
+            afternoon: {
+              culture: "Browse thuya woodcarving galleries and art studios inside Essaouira’s calm, breezy medina.",
+              food: "Feast on grilled sea bream, octopus, and lemon salads overlooking Atlantic waves.",
+              desert: "Arrive in Casablanca or Marrakech for final sightseeing (Jardin Majorelle / Hassan II Mosque)."
+            },
+            evening: {
+              culture: "Return to Marrakech (or stay seaside) for a final farewell dinner.",
+              food: "Farewell rooftop dinner celebrating 9 days of Moroccan flavors.",
+              desert: "Farewell dinner with live Gnaoua or Andalusian music."
+            },
+            tip: "Essaouira is 10°C cooler and windier than Marrakech in summer — bring a light windbreaker."
+          },
+          {
+            day: 10,
+            title: "Final Mint Tea, Souvenir Check & Departure",
+            base: "Marrakech / Casablanca",
+            morning: {
+              culture: "Visit Jardin Majorelle at 08:30 opening and pick up fixed-price crafts at Ensemble Artisanal.",
+              food: "Buy sealed tins of saffron, ras el hanout, and almond pastries for home.",
+              desert: "Morning coffee in the courtyard and final souvenir browsing."
+            },
+            afternoon: {
+              culture: "Airport transfer to Marrakech RAK or direct ONCF train to Casablanca CMN.",
+              food: "Head to RAK or CMN airport 3 hours ahead of your flight.",
+              desert: "Transfer to RAK or CMN airport for departure."
+            },
+            evening: {
+              culture: "Flight home — Bsaha & safe travels!",
+              food: "Flight home with Moroccan flavors packed in your bag.",
+              desert: "Flight home after an epic atlas-to-sahara circuit."
+            },
+            tip: "Print or download your boarding pass before arriving at Moroccan airports — mobile-only passes aren’t always accepted at security."
+          }
+        ]
+      }
+    };
+
+    // Food & Dining Data
+    const FOOD_DISHES = [
+      {
+        name: "Tagine (Lamb, Chicken or Veg)",
+        tags: ["Iconic", "Everywhere"],
+        desc: "Slow-simmered in a conical clay pot. Must-tries: Chicken with preserved lemon & green olives, or Lamb with prunes & toasted almonds.",
+        price: "45–130 MAD (€4–12)"
+      },
+      {
+        name: "Tanjia Marrakchia",
+        tags: ["Marrakech Specialty", "Slow-Cooked"],
+        desc: "Marrakech’s signature bachelor dish: beef or lamb slow-cooked overnight with saffron, cumin, and smen inside the embers of a public hammam furnace.",
+        price: "70–140 MAD (€6.50–13)"
+      },
+      {
+        name: "Pastilla (B’stilla)",
+        tags: ["Fes Specialty", "Sweet & Savory"],
+        desc: "Crisp warqa pastry layered with spiced shredded chicken (or traditional pigeon), roasted almonds, saffron, and a dusting of cinnamon & powdered sugar.",
+        price: "60–140 MAD (€5.50–13)"
+      },
+      {
+        name: "Friday Couscous (Tfaya)",
+        tags: ["Friday Tradition", "Vegetarian Friendly"],
+        desc: "Hand-rolled semolina steamed three times over rich broth, topped with seven seasonal vegetables, chickpeas, and caramelized onions (tfaya).",
+        price: "50–110 MAD (€4.50–10)"
+      },
+      {
+        name: "Harira Soup & Chebakia",
+        tags: ["Street Food", "Budget Gem"],
+        desc: "Hearty tomato, lentil, chickpea, and cilantro soup served piping hot at dusk with dates or sesame-honey chebakia pastries.",
+        price: "10–25 MAD (€1–2.30)"
+      },
+      {
+        name: "Msemen, Baghrir & Mint Tea",
+        tags: ["Breakfast", "Vegetarian"],
+        desc: "Flaky square griddle flatbreads and ‘thousand-hole’ semolina crepes drizzled with local honey and paired with green tea & fresh spearmint.",
+        price: "15–35 MAD (€1.40–3.20)"
+      }
+    ];
+
+    const DINING_SPOTS = [
+      {
+        city: "Marrakech",
+        tier: "budget",
+        name: "Café Clock / Snack El Bahja / Chez Lamine",
+        desc: "Reliable local counters near Jemaa el-Fnaa and Kasbah for authentic lamb mechoui, camel burgers, harira, and fresh orange juice without inflated tourist menus.",
+        price: "40–95 MAD (€4–9) per meal"
+      },
+      {
+        city: "Marrakech",
+        tier: "midrange",
+        name: "Nomad / Le Jardin / Amal Women’s Center",
+        desc: "Stylish medina terraces with modern Moroccan plates (try saffron risotto or grilled fish) plus Amal’s nonprofit culinary training lunch.",
+        price: "140–260 MAD (€13–24) per meal"
+      },
+      {
+        city: "Marrakech",
+        tier: "comfort",
+        name: "Dar Yacout / La Maison Arabe / Al Fassia",
+        desc: "Candlelit palace dining with classic multi-course Moroccan hospitality, live oud music, and impeccable traditional recipes.",
+        price: "380–650 MAD (€35–60) per meal"
+      },
+      {
+        city: "Fes",
+        tier: "budget",
+        name: "Talaa Kebira Sandwich Stalls & Chez Rachid",
+        desc: "Freshly grilled kofta, bissara fava bean soup bowls, and warm khobz straight from neighborhood wood-fired ovens.",
+        price: "25–75 MAD (€2.30–7) per meal"
+      },
+      {
+        city: "Fes",
+        tier: "midrange",
+        name: "The Ruined Garden / Nagham Café",
+        desc: "Lush courtyard garden lunch spot famed for lamb & fig tagine, daily tapas salads, and homemade hibiscus iced tea.",
+        price: "130–240 MAD (€12–22) per meal"
+      },
+      {
+        city: "Fes",
+        tier: "comfort",
+        name: "Dar Roumana / Palais Amani",
+        desc: "Refined seasonal Mediterranean-Moroccan tasting menus served in restored 19th-century Fassi townhouses.",
+        price: "360–600 MAD (€33–55) per meal"
+      },
+      {
+        city: "Chefchaouen & Merzouga",
+        tier: "midrange",
+        name: "Bab Ssour (Chefchaouen) & Khamlia Berber Pizza",
+        desc: "Terrace dining with Rif goat cheese tagines in Chefchaouen, and authentic medfouna flatbread stuffed with spiced meat in Merzouga/Rissani.",
+        price: "60–160 MAD (€5.50–15) per meal"
+      }
+    ];
+
+    // Hotels & Riads Data
+    const HOTELS = [
+      {
+        city: "Marrakech",
+        tier: "budget",
+        name: "Riad Rodamón / Equity Point / Riad Dar Ten",
+        area: "Medina (near Mouassine / Bab Doukkala)",
+        desc: "Clean courtyard hostels and family-run riads with rooftop terraces, breakfast included, and friendly staff who help arrange reliable transfers.",
+        price: "€22–€50 / 240–540 MAD per night"
+      },
+      {
+        city: "Marrakech",
+        tier: "midrange",
+        name: "Riad BE Marrakech / Riad Dar Anika / Riad Al Rimal",
+        area: "Bab Doukkala & Riad Zitoun",
+        desc: "Photogenic zellij-tiled courtyards, plunge pools, generous rooftop breakfasts, and walkable access to Jemaa el-Fnaa.",
+        price: "€85–€155 / 920–1,675 MAD per night"
+      },
+      {
+        city: "Marrakech",
+        tier: "comfort",
+        name: "El Fenn / La Maison Arabe / Royal Mansour",
+        area: "Bab El Ksour & Hivernage",
+        desc: "Art-filled heritage palaces with heated pools, world-class spas, quiet gardens, and private concierge service.",
+        price: "€260–€650+ / 2,800–7,000+ MAD per night"
+      },
+      {
+        city: "Fes",
+        tier: "budget",
+        name: "Funky Fes / Dar Seffarine (simple rooms)",
+        area: "Near Bab Bou Jeloud / Seffarine",
+        desc: "Welcoming budget stays in historic houses with communal terraces overlooking Fes el-Bali rooftops.",
+        price: "€20–€45 / 215–485 MAD per night"
+      },
+      {
+        city: "Fes",
+        tier: "midrange",
+        name: "Riad Fes Maya / Dar Bensouda / Riad Braya",
+        area: "Bathaa & Bab Ziat (car-accessible)",
+        desc: "Carved cedarwood ceilings, quiet inner fountains, and easy drop-off near medina gates so you don’t haul bags far.",
+        price: "€80–€150 / 865–1,620 MAD per night"
+      },
+      {
+        city: "Fes",
+        tier: "comfort",
+        name: "Riad Fès (Relais & Châteaux) / Palais Faraj",
+        area: "Ziat / Bab Ziat Panoramic Ridge",
+        desc: "Sweepingly grand Andalusian suites with heated pools and uninterrupted panoramas over the entire 9th-century medina.",
+        price: "€240–€480 / 2,590–5,180 MAD per night"
+      },
+      {
+        city: "Chefchaouen",
+        tier: "midrange",
+        name: "Dar Echchaouen / Lina Ryad & Spa / Casa Perleta",
+        area: "Rif Edge & Blue Medina",
+        desc: "Blue-washed terraces, tranquil indoor heated pool options (Lina Ryad), and views right up toward the Spanish Mosque.",
+        price: "€45–€140 / 485–1,510 MAD per night"
+      },
+      {
+        city: "Sahara / Merzouga",
+        tier: "midrange",
+        name: "Erg Chebbi Luxury / Boutique Desert Camp & Kasbah Mohayut",
+        area: "Merzouga Dune Edge",
+        desc: "Choose camps with private en-suite tents, solar hot water, and proper cotton bedding — avoid ultra-cheap shared tents in winter.",
+        price: "€55–€220 / 595–2,375 MAD (incl. dinner & camel)"
+      }
+    ];
+
+    // Scams & Places Data
+    const WHERE_TO_GO = [
+      {
+        title: "Fes el-Bali with a Licensed Guide (First Morning)",
+        desc: "With 9,000+ car-free alleys, hiring an official guide (~350–450 MAD half-day) unlocks hidden madrasas, bakeries, and artisan guilds stress-free."
+      },
+      {
+        title: "Chefchaouen Before 09:00 & Spanish Mosque at Dusk",
+        desc: "Early morning gives you peaceful cobalt streets with locals sweeping doorsteps, and dusk gives golden mountain light."
+      },
+      {
+        title: "Merzouga (Erg Chebbi) Over Zagora for True Sahara Dunes",
+        desc: "Merzouga is a longer drive from Marrakech than Zagora, but rewards you with towering 150m orange sand dunes instead of rocky flat plains."
+      },
+      {
+        title: "Essaouira for a Laid-Back Coastal Contrast",
+        desc: "Zero hassle in the souks, cool Atlantic breezes, fresh harbor seafood, and gorgeous white-and-blue ramparts."
+      },
+      {
+        title: "Ensemble Artisanal (Marrakech & Fes) Before Souk Shopping",
+        desc: "Government-backed artisan centers display fixed quality prices — browse here first so you know fair value before bargaining in the medina."
+      }
+    ];
+
+    const SCAMS_TO_AVOID = [
+      {
+        title: "“The Street / Mosque / Tannery Is Closed Today”",
+        desc: "Classic Fes & Marrakech opener. Youths tell you a landmark is closed for prayer or repairs and offer to guide you a ‘secret’ way — which ends at a cousin’s carpet or leather shop. Smile, say ‘La, shukran’ (No, thank you), and keep walking."
+      },
+      {
+        title: "Unrequested Henna, Monkeys & Snake Photos in Jemaa el-Fnaa",
+        desc: "Women may grab your hand to apply henna without asking, or handlers drape a snake/monkey on your shoulder, then demand 200–500 MAD. Keep hands tucked near performers and never photograph animals without agreeing on a price (or skip entirely for animal welfare)."
+      },
+      {
+        title: "Unmetered Petit Taxis (“Meter Is Broken”)",
+        desc: "Inside cities, petit taxis must use the compteur (meter). If a driver refuses or quotes 100 MAD for a 10-minute ride, step out and flag the next one. Typical short urban rides cost 15–30 MAD."
+      },
+      {
+        title: "Tannery ‘Free’ Mint Sprigs & Terrace Pressure",
+        desc: "At Fes Chouara Tanneries, helpers hand you fresh mint and usher you onto a leather shop’s balcony, then demand 50–100 MAD per person. Expect to tip 10–20 MAD only if you want a guide, or step straight into a shop quietly on your own."
+      },
+      {
+        title: "Ultra-Cheap €45 Shared Sahara Tours",
+        desc: "Budget Marrakech-to-Merzouga package tours often pack travelers into cramped vans, make long commission stops at overpriced roadside restaurants, and use cold basic camps. Read reviews carefully or pay slightly more for a small-group tour."
+      },
+      {
+        title: "‘Berber Pharmacy’ Saffron & Argan Oil Traps",
+        desc: "Fake saffron (dyed corn silk or safflower) and diluted argan oil are common in high-pressure shops. Buy culinary argan/cosmetic oil from certified women’s cooperatives and test saffron in warm water (real saffron turns water golden-yellow slowly, never red immediately)."
+      }
+    ];
+
+    // Formatting Helpers
+    function formatEurMad(eur) {
+      const mad = Math.round(eur * EUR_TO_MAD);
+      return `€${eur.toLocaleString("en-US")} / ${mad.toLocaleString("en-US")} MAD`;
+    }
+
+    // Shared Cost Calculation Helper
+    function calculateTripCosts() {
+      const meta = BUDGET_META[state.budget];
+      const foodExtra = state.focus === "food" ? 8 : 0;
+      const desertExtra = state.focus === "desert" ? 12 : 0;
+      const breakdown = {
+        lodging: meta.breakdown.lodging,
+        food: meta.breakdown.food + foodExtra,
+        transport: meta.breakdown.transport + desertExtra,
+        activities: meta.breakdown.activities,
+        extras: meta.breakdown.extras
+      };
+      const dailyEur = breakdown.lodging + breakdown.food + breakdown.transport + breakdown.activities + breakdown.extras;
+      return {
+        meta,
+        breakdown,
+        dailyEur,
+        totalEur: dailyEur * state.days
+      };
+    }
+
+    // Renderers
+    function renderAll() {
+      const bMeta = BUDGET_META[state.budget];
+      const fMeta = FOCUS_META[state.focus];
+      const { totalEur } = calculateTripCosts();
+
+      // Update navbar pill & chat context badge
+      const statusText = `${state.days} Days · ${bMeta.label} · ${fMeta.label}`;
+      document.getElementById("navStatusText").textContent = statusText;
+      document.getElementById("chatContextBadge").textContent = `Context: ${statusText}`;
+
+      // Update planner summary bar
+      const routeText = ITINERARIES[state.days].route[state.focus];
+      document.getElementById("summaryRoute").textContent = `Suggested Route: ${routeText}`;
+      document.getElementById("summaryCost").textContent = `Est. Total: ${formatEurMad(totalEur)} (excl. flights)`;
+
+      renderItinerary();
+      renderFood();
+      renderHotels();
+      renderCosts();
+      renderScams();
+    }
+
+    function renderItinerary() {
+      const plan = ITINERARIES[state.days];
+      const container = document.getElementById("itineraryContent");
+      const focusKey = state.focus;
+
+      container.innerHTML = plan.days.map(d => `
+        <article class="day-card">
+          <div class="day-header">
+            <div class="day-title-wrap">
+              <span class="day-num">Day ${d.day}</span>
+              <h3 class="day-title">${d.title}</h3>
+            </div>
+            <span class="day-base">Base: ${d.base}</span>
+          </div>
+          <div class="day-blocks">
+            <div class="day-slot">
+              <div class="slot-label">Morning</div>
+              <div>${d.morning[focusKey]}</div>
+            </div>
+            <div class="day-slot">
+              <div class="slot-label">Afternoon</div>
+              <div>${d.afternoon[focusKey]}</div>
+            </div>
+            <div class="day-slot">
+              <div class="slot-label">Evening</div>
+              <div>${d.evening[focusKey]}</div>
+            </div>
+          </div>
+          <div class="day-tip"><strong>Local Tip:</strong> ${d.tip}</div>
+        </article>
+      `).join("");
+    }
+
+    function renderFood() {
+      const container = document.getElementById("foodContent");
+      const activeTier = state.budget;
+
+      const dishesHtml = `
+        <h3 style="font-family: var(--font-serif); margin: 0 0 12px;">Must-Try Moroccan Dishes</h3>
+        <div class="cards-3col" style="margin-bottom: 26px;">
+          ${FOOD_DISHES.map(dish => `
+            <article class="info-card">
+              <div class="tag-row">
+                ${dish.tags.map(t => `<span class="mini-tag gold">${t}</span>`).join("")}
+              </div>
+              <h3>${dish.name}</h3>
+              <p style="margin: 0; font-size: 0.88rem; color: var(--ink-muted);">${dish.desc}</p>
+              <div class="price-line">Typical Price: ${dish.price}</div>
+            </article>
+          `).join("")}
+        </div>
+      `;
+
+      const spotsHtml = `
+        <h3 style="font-family: var(--font-serif); margin: 0 0 12px;">Where to Eat (Highlighted for ${BUDGET_META[activeTier].label} Tier)</h3>
+        <div class="cards-2col">
+          ${DINING_SPOTS.map(spot => {
+            const isMatch = spot.tier === activeTier;
+            return `
+              <article class="info-card ${isMatch ? "highlight-tier" : ""}">
+                <div class="tag-row">
+                  <span class="mini-tag red">${spot.city}</span>
+                  <span class="mini-tag ${isMatch ? "green" : ""}">${BUDGET_META[spot.tier].label}${isMatch ? " · Your Pick" : ""}</span>
+                </div>
+                <h3>${spot.name}</h3>
+                <p style="margin: 0; font-size: 0.88rem; color: var(--ink-muted);">${spot.desc}</p>
+                <div class="price-line">${spot.price}</div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      container.innerHTML = dishesHtml + spotsHtml;
+    }
+
+    function renderHotels() {
+      const container = document.getElementById("hotelsContent");
+      const activeTier = state.budget;
+
+      // Sort so user's selected budget tier appears first inside the grid
+      const sortedHotels = [...HOTELS].sort((a, b) => {
+        if (a.tier === activeTier && b.tier !== activeTier) return -1;
+        if (b.tier === activeTier && a.tier !== activeTier) return 1;
+        return 0;
+      });
+
+      container.innerHTML = `
+        <p style="margin: 0 0 16px; color: var(--ink-muted); font-size: 0.93rem;">
+          Highlighting <strong>${BUDGET_META[activeTier].label}</strong> riads &amp; camps first. Book riads near a medina gate (<em>bab</em>) so taxis can drop you close to the door.
+        </p>
+        <div class="cards-2col">
+          ${sortedHotels.map(h => {
+            const isMatch = h.tier === activeTier;
+            return `
+              <article class="info-card ${isMatch ? "highlight-tier" : ""}">
+                <div class="tag-row">
+                  <span class="mini-tag red">${h.city}</span>
+                  <span class="mini-tag ${isMatch ? "green" : ""}">${BUDGET_META[h.tier].label}${isMatch ? " · Recommended for You" : ""}</span>
+                </div>
+                <h3>${h.name}</h3>
+                <div style="font-size: 0.8rem; font-weight: 700; color: var(--ink-muted); margin-bottom: 6px;">Area: ${h.area}</div>
+                <p style="margin: 0; font-size: 0.88rem; color: var(--ink-muted);">${h.desc}</p>
+                <div class="price-line">${h.price}</div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderCosts() {
+      const container = document.getElementById("costsContent");
+      const days = state.days;
+      const { meta, breakdown: b, dailyEur, totalEur } = calculateTripCosts();
+
+      const rows = [
+        { label: "Accommodation (Riads / Camps)", eurDay: b.lodging, color: "#C1272D" },
+        { label: "Food, Mint Tea & Dining", eurDay: b.food, color: "#006233" },
+        { label: "Trains, Buses & Transfers", eurDay: b.transport, color: "#C89B3C" },
+        { label: "Monuments, Guides & Tours", eurDay: b.activities, color: "#3A6B9C" },
+        { label: "SIM, Hammam & Tips", eurDay: b.extras, color: "#8B5A2B" }
+      ];
+
+      container.innerHTML = `
+        <div class="costs-layout">
+          <div>
+            <table class="cost-table">
+              <thead>
+                <tr>
+                  <th>Expense Category</th>
+                  <th>Per Day (EUR / MAD)</th>
+                  <th>${days}-Day Total (EUR / MAD)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => `
+                  <tr>
+                    <td><strong>${r.label}</strong></td>
+                    <td>${formatEurMad(r.eurDay)}</td>
+                    <td>${formatEurMad(r.eurDay * days)}</td>
+                  </tr>
+                `).join("")}
+                <tr class="total-row">
+                  <td>Estimated Total (${meta.label})</td>
+                  <td>${formatEurMad(dailyEur)}</td>
+                  <td>${formatEurMad(totalEur)}</td>
+                </tr>
+              </tbody>
+            </table>
+            <p style="margin: 12px 0 0; font-size: 0.85rem; color: var(--ink-muted);">
+              <strong>Style Note:</strong> ${meta.summaryNote} Exchange rate used: 1 EUR = ${EUR_TO_MAD} MAD. Estimates assume per-person costs (sharing a double riad room lowers lodging cost per traveler).
+            </p>
+          </div>
+
+          <aside class="info-card">
+            <h3>Budget Split</h3>
+            <div class="cost-bar-wrap" aria-label="Cost proportion bar">
+              ${rows.map(r => {
+                const pct = ((r.eurDay / dailyEur) * 100).toFixed(1);
+                return `<div class="cost-seg" style="width: ${pct}%; background: ${r.color};" title="${r.label}: ${pct}%"></div>`;
+              }).join("")}
+            </div>
+            <ul class="legend-list">
+              ${rows.map(r => {
+                const pct = Math.round((r.eurDay / dailyEur) * 100);
+                return `
+                  <li class="legend-item">
+                    <span><span class="legend-dot" style="background: ${r.color};"></span>${r.label}</span>
+                    <strong>${pct}%</strong>
+                  </li>
+                `;
+              }).join("")}
+            </ul>
+            <hr style="border: none; border-top: 1px dashed var(--border); margin: 14px 0;" />
+            <div style="font-size: 0.84rem; color: var(--ink-muted);">
+              <strong>Cash Tip:</strong> Moroccan Dirham is a closed currency — withdraw MAD at bank ATMs (Attijariwafa, BMCE/Bank of Africa, CIH) inside Morocco and carry small bills (10, 20, 50 MAD) for souks and taxis.
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderScams() {
+      const container = document.getElementById("scamsContent");
+      container.innerHTML = `
+        <div class="cards-2col">
+          <div class="compare-col-good">
+            <h3 style="font-family: var(--font-serif); margin: 0 0 12px; color: var(--emerald-dark);">Where to Go &amp; Smart Moves</h3>
+            ${WHERE_TO_GO.map(item => `
+              <div class="compare-item">
+                <h4>${item.title}</h4>
+                <p>${item.desc}</p>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="compare-col-warn">
+            <h3 style="font-family: var(--font-serif); margin: 0 0 12px; color: var(--crimson);">Places &amp; Scams to Avoid</h3>
+            ${SCAMS_TO_AVOID.map(item => `
+              <div class="compare-item">
+                <h4>${item.title}</h4>
+                <p>${item.desc}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // Event Wiring for Controls & Tabs
+    document.getElementById("durationControls").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-days]");
+      if (!btn) return;
+      state.days = Number(btn.dataset.days);
+      document.querySelectorAll("#durationControls .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderAll();
+    });
+
+    document.getElementById("budgetControls").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-budget]");
+      if (!btn) return;
+      state.budget = btn.dataset.budget;
+      document.querySelectorAll("#budgetControls .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderAll();
+    });
+
+    document.getElementById("focusControls").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-focus]");
+      if (!btn) return;
+      state.focus = btn.dataset.focus;
+      document.querySelectorAll("#focusControls .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderAll();
+    });
+
+    document.getElementById("guide-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-tab]");
+      if (!btn) return;
+      const tab = btn.dataset.tab;
+      state.activeTab = tab;
+
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        const isActive = b.dataset.tab === tab;
+        b.classList.toggle("active", isActive);
+        b.setAttribute("aria-selected", String(isActive));
+      });
+
+      document.querySelectorAll(".tab-panel").forEach(p => {
+        p.classList.toggle("active", p.id === `panel-${tab}`);
+      });
+    });
+
+    // Interactive AI Travel Assistant Engine
+    const chatMessagesEl = document.getElementById("chatMessages");
+    const chatInputEl = document.getElementById("chatInput");
+
+    function appendMessage(role, htmlContent) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.innerHTML = htmlContent;
+      chatMessagesEl.appendChild(div);
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function generateAssistantReply(rawQuestion) {
+      const q = rawQuestion.toLowerCase();
+      const bMeta = BUDGET_META[state.budget];
+      const fMeta = FOCUS_META[state.focus];
+      const plan = ITINERARIES[state.days];
+      const { dailyEur: dailyTotal, totalEur: tripTotal } = calculateTripCosts();
+
+      // Route / Itinerary Summary
+      if (q.includes("itinerary") || q.includes("summarize") || q.includes("route") || q.includes("plan") || q.includes("days")) {
+        const highlights = plan.days.map(d => `<li><strong>Day ${d.day} (${d.base}):</strong> ${d.title}</li>`).join("");
+        return `
+          <p>For your <strong>${state.days}-day ${bMeta.label}</strong> trip focused on <strong>${fMeta.label}</strong>, your ideal route is <strong>${plan.route[state.focus]}</strong>.</p>
+          <ul>${highlights}</ul>
+          <p>Estimated land budget: <strong>${formatEurMad(tripTotal)}</strong> excluding international flights.</p>
+        `;
+      }
+
+      // Cash, Budget, Currency, Tipping
+      if (q.includes("cash") || q.includes("mad") || q.includes("eur") || q.includes("money") || q.includes("budget") || q.includes("atm") || q.includes("tip") || q.includes("cost")) {
+        return `
+          <p>On your <strong>${state.days}-day ${bMeta.label}</strong> plan (${fMeta.label}), expect around <strong>${formatEurMad(dailyTotal)}/day</strong> — roughly <strong>${formatEurMad(tripTotal)}</strong> total (excluding flights).</p>
+          <ul>
+            <li><strong>Cash vs. Card:</strong> Riads, nice restaurants, and ONCF train stations take cards, but souks, petit taxis, street food, and tips are cash-only in <strong>MAD</strong>.</li>
+            <li><strong>ATMs:</strong> Withdraw Dirhams at official bank ATMs (Attijariwafa, BMCE, CIH) rather than airport exchange booths.</li>
+            <li><strong>Tipping Norms:</strong> Cafes/casual meals: 5–10% or round up; sit-down restaurants: 10%; local city guides: 150–250 MAD/day; private driver: 150–200 MAD/day.</li>
+          </ul>
+        `;
+      }
+
+      // Scams, Safety, Solo, Haggling
+      if (q.includes("scam") || q.includes("avoid") || q.includes("safe") || q.includes("haggle") || q.includes("bargain") || q.includes("solo") || q.includes("hassle")) {
+        return `
+          <p>Morocco is generally very safe and welcoming for travelers, including solo travelers, if you recognize a few common street hustles:</p>
+          <ul>
+            <li><strong>“Closed Road / Mosque” Trick:</strong> Ignore strangers claiming a street or landmark is closed — politely say <em>“La, shukran”</em> (No, thank you) and check offline maps.</li>
+            <li><strong>Taxis:</strong> Insist on the meter (<em>compteur</em>) inside cities; a short petit-taxi ride is 15–30 MAD.</li>
+            <li><strong>Jemaa el-Fnaa Photos:</strong> Never let henna artists grab your hand or let snake/monkey handlers put animals on you unless you want to negotiate a steep fee.</li>
+            <li><strong>Bargaining Rule:</strong> Check fixed prices at <em>Ensemble Artisanal</em> first, then start your counter-offer around 40–50% of the initial quote in the souks with a smile.</li>
+          </ul>
+        `;
+      }
+
+      // Transport: Trains vs Driver vs Bus
+      if (q.includes("train") || q.includes("driver") || q.includes("bus") || q.includes("transport") || q.includes("oncf") || q.includes("ctm") || q.includes("car") || q.includes("drive")) {
+        return `
+          <p>Choosing between trains and a driver depends on where you are going:</p>
+          <ul>
+            <li><strong>Imperial Cities (Marrakech ↔ Casablanca ↔ Rabat ↔ Fes):</strong> Take <strong>ONCF trains</strong> (including the Al Boraq high-speed line between Tangier and Casablanca). Comfortable, scenic, and great value (~€12–€30 in 1st class).</li>
+            <li><strong>Chefchaouen:</strong> No train station — take a <strong>CTM</strong> or <strong>Supratours</strong> bus (~4 hrs from Fes, ~80–110 MAD) or a private grand taxi/transfer.</li>
+            <li><strong>Atlas Mountains &amp; Sahara (Merzouga):</strong> For a ${state.days}-day trip on a <strong>${bMeta.label}</strong> budget, ${state.budget === "budget" ? "a small-group tour or Supratours overnight bus keeps costs down" : "a private driver/4x4 or reputable small-group tour saves hours and lets you stop at Ait Benhaddou and Todra Gorge"}.</li>
+          </ul>
+        `;
+      }
+
+      // Packing, Dress Code, Weather, Best Time
+      if (q.includes("pack") || q.includes("wear") || q.includes("dress") || q.includes("cloth") || q.includes("weather") || q.includes("season") || q.includes("cold") || q.includes("hot")) {
+        return `
+          <p>Morocco has surprising temperature swings between sunlit medinas, Atlantic breezes, and desert nights:</p>
+          <ul>
+            <li><strong>Modest &amp; Breathable Dress:</strong> Loose linen trousers, midi/maxi skirts, and covered shoulders keep you cooler in the sun and respected in traditional neighborhoods (especially Fes).</li>
+            <li><strong>Footwear:</strong> Closed-toe walking shoes with grip — medina cobblestones can be uneven and dusty.</li>
+            <li><strong>Layers for Sahara &amp; Atlas:</strong> Desert nights drop to 5–12°C outside summer — pack a warm fleece, scarf (doubles as sun/dust wrap), and lip balm.</li>
+            <li><strong>Best Months:</strong> March–May and September–November offer comfortable 22–28°C days; July–August exceed 40°C in Marrakech and Merzouga.</li>
+          </ul>
+        `;
+      }
+
+      // Food, Water, Vegetarian
+      if (q.includes("food") || q.includes("eat") || q.includes("water") || q.includes("drink") || q.includes("vegetarian") || q.includes("vegan") || q.includes("alcohol") || q.includes("tea")) {
+        return `
+          <p>Moroccan cuisine is a highlight — especially on your <strong>${bMeta.label}</strong> plan:</p>
+          <ul>
+            <li><strong>Must-Eats:</strong> Chicken lemon-olive tagine, Marrakech lamb tanjia, Fes pastilla, Friday seven-veg couscous, and freshly squeezed orange juice (10–15 MAD).</li>
+            <li><strong>Water &amp; Stomach Safety:</strong> Drink bottled/filtered water only (check the cap seal), avoid ice in street stalls, and eat where locals line up so food turnover is fast.</li>
+            <li><strong>Vegetarian / Vegan:</strong> Easy to find — ask for <em>“Tagine khodar bla lham”</em> (vegetable tagine without meat), zaalouk (smoky eggplant), taktouka, and lentil harira (check if beef bone broth was used).</li>
+          </ul>
+        `;
+      }
+
+      // Specific Destinations
+      if (q.includes("marrakech")) {
+        return `
+          <p><strong>Marrakech Guide Note:</strong> Spend 2–3 nights inside the medina (Bab Doukkala, Mouassine, or Riad Zitoun are quiet yet central). Visit <strong>Ben Youssef Madrasa</strong> and <strong>Bahia Palace</strong> at 09:00 opening, pre-book <strong>Jardin Majorelle</strong> online, and enjoy Jemaa el-Fnaa from an elevated terrace at sunset.</p>
+        `;
+      }
+      if (q.includes("chefchaouen") || q.includes("blue")) {
+        return `
+          <p><strong>Chefchaouen (The Blue Pearl):</strong> Best for 1–2 nights. Walk the stepped alleys between 07:30–09:00 before day-trippers arrive, hike 25 minutes to the <strong>Spanish Mosque</strong> for sunset, and pair it with Fes via the Rif Mountains or Volubilis Roman ruins.</p>
+        `;
+      }
+      if (q.includes("sahara") || q.includes("merzouga") || q.includes("desert") || q.includes("camel")) {
+        return `
+          <p><strong>Sahara (Merzouga / Erg Chebbi):</strong> Merzouga is ~9 hrs from Marrakech (best broken up overnight in Dades Valley) or ~7.5 hrs from Fes. ${state.days < 5 ? "Since you selected 3 days, skip Merzouga and try the closer Agafay Desert stone dunes (45 min from Marrakech) so you don’t spend the entire trip driving." : "With " + state.days + " days, you can comfortably include an overnight camel trek and desert camp in Erg Chebbi!"}</p>
+        `;
+      }
+      if (q.includes("fes") || q.includes("fez")) {
+        return `
+          <p><strong>Fes Guide Note:</strong> Fes el-Bali is the world’s largest car-free medina and Morocco’s culinary &amp; craft heart. Hire an official blue-badged guide for your first morning (~350–450 MAD) to see <strong>Al-Qarawiyyin</strong>, <strong>Bou Inania Madrasa</strong>, and the <strong>Chouara Tanneries</strong> without getting lost.</p>
+        `;
+      }
+
+      // Darija / Language / SIM / Connectivity
+      if (q.includes("language") || q.includes("darija") || q.includes("arabic") || q.includes("french") || q.includes("sim") || q.includes("wifi") || q.includes("internet")) {
+        return `
+          <p><strong>Connectivity &amp; Useful Phrases:</strong></p>
+          <ul>
+            <li><strong>SIM / eSIM:</strong> Pick up a physical SIM from Maroc Telecom or Orange at the airport (~100 MAD for 10GB+) or install an eSIM before landing.</li>
+            <li><strong>Handy Darija Words:</strong> <em>Salam Alaikum</em> (Hello), <em>Shukran</em> (Thank you), <em>La, shukran</em> (No, thank you), <em>Bslama</em> (Goodbye), <em>Bsh-hal?</em> (How much?).</li>
+          </ul>
+        `;
+      }
+
+      // Smart Contextual Default
+      return `
+        <p>Great question! Looking at your current <strong>${state.days}-day ${bMeta.label}</strong> setup (${fMeta.label}):</p>
+        <ul>
+          <li><strong>Recommended Route:</strong> ${plan.route[state.focus]}</li>
+          <li><strong>Estimated Total Budget:</strong> ${formatEurMad(tripTotal)} (excluding flights)</li>
+          <li><strong>Try asking me specifically about:</strong> <em>“trains vs. private driver”</em>, <em>“scams in Marrakech and Fes”</em>, <em>“Chefchaouen”</em>, <em>“Merzouga desert camps”</em>, <em>“what to pack”</em>, or <em>“food &amp; water safety”</em>.</li>
+        </ul>
+      `;
+    }
+
+    function sendUserQuery(text) {
+      const cleaned = text.trim();
+      if (!cleaned) return;
+      appendMessage("user", escapeHtml(cleaned));
+      const reply = generateAssistantReply(cleaned);
+      setTimeout(() => appendMessage("assistant", reply), 140);
+    }
+
+    function sendQuickPrompt(promptText) {
+      sendUserQuery(promptText);
+    }
+
+    function askAboutDestination(city) {
+      const assistantEl = document.getElementById("assistant");
+      assistantEl.scrollIntoView({ behavior: "smooth" });
+      sendUserQuery(`Tell me top tips for visiting ${city}`);
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = chatInputEl.value;
+      if (!val.trim()) return;
+      chatInputEl.value = "";
+      sendUserQuery(val);
+    });
+
+    // Initial Render & Welcome Greeting
+    renderAll();
+    appendMessage("assistant", `
+      <p><strong>Marhaba!</strong> Welcome to your interactive Morocco travel assistant. I’m currently calibrated to your <strong>7-Day Mid-Range (Culture &amp; Souks)</strong> plan.</p>
+      <p>Adjust your days, budget, or focus above anytime, or click a quick prompt below to get tailored advice on routes, MAD/EUR costs, trains, riads, or scams to avoid.</p>
+    `);
+  </script>
+</body>
+</html>
