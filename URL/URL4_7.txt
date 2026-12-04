@@ -1,2 +1,2 @@
 Gemini Skills-3 multi-agent virtual team
-https://github.com/boualiab/boualiab.github.io/tree/main/smart-olive-machines-ma
+https://boualiab.github.io/smart-olive-machines-ma/04-prototype/
