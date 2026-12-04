@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elemental Magic | Real-Time Hand Tracking Experience</title>
+    <!-- Google Fonts: Cinzel for high fantasy, Inter for sleek UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- MediaPipe Hands & Camera Utils CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <style>
+        :root {
+            --bg-color: #06050a;
+            --fire-color: #ff5500;
+            --fire-glow: rgba(255, 85, 0, 0.45);
+            --water-color: #00d4ff;
+            --water-glow: rgba(0, 212, 255, 0.45);
+            --lightning-color: #a855f7;
+            --lightning-glow: rgba(168, 85, 247, 0.45);
+            --earth-color: #10b981;
+            --earth-glow: rgba(16, 185, 129, 0.45);
+            --neutral-color: #6366f1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            color: #e2e8f0;
+        }
+
+        /* 3D WebGL Canvas Container */
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Hidden Source Video for MediaPipe */
+        #webcam-video {
+            display: none;
+        }
+
+        /* Fullscreen Screen Flash for Explosions */
+        #screen-flash {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.08s ease-out;
+        }
+
+        /* =========================================
+           TOP CONTROL BAR
+           ========================================= */
+        .top-bar {
+            position: absolute;
+            top: 20px;
+            left: 24px;
+            right: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .brand-title {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
+            pointer-events: auto;
+        }
+
+        .controls-group {
+            display: flex;
+            gap: 12px;
+            pointer-events: auto;
+        }
+
+        .icon-btn {
+            background: rgba(18, 16, 28, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #cbd5e1;
+            padding: 9px 15px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .icon-btn:hover {
+            background: rgba(30, 27, 46, 0.85);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        /* =========================================
+           ACTIVE ELEMENT BADGE & RUNE
+           ========================================= */
+        .element-badge-container {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+            pointer-events: none;
+            transition: all 0.35s ease;
+        }
+
+        .element-rune-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 24px;
+            border-radius: 40px;
+            background: rgba(10, 8, 18, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            transition: all 0.35s ease;
+        }
+
+        .rune-icon {
+            font-size: 1.6rem;
+            filter: drop-shadow(0 0 10px currentColor);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .rune-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+
+        .rune-status {
+            font-size: 0.72rem;
+            letter-spacing: 1.5px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        /* Elemental Dynamic Glows */
+        .badge-fire {
+            border-color: var(--fire-color) !important;
+            box-shadow: 0 0 30px var(--fire-glow) !important;
+        }
+        .badge-fire .rune-name { color: #ff8844; }
+
+        .badge-water {
+            border-color: var(--water-color) !important;
+            box-shadow: 0 0 30px var(--water-glow) !important;
+        }
+        .badge-water .rune-name { color: #38bdf8; }
+
+        .badge-lightning {
+            border-color: var(--lightning-color) !important;
+            box-shadow: 0 0 30px var(--lightning-glow) !important;
+        }
+        .badge-lightning .rune-name { color: #c084fc; }
+
+        .badge-earth {
+            border-color: var(--earth-color) !important;
+            box-shadow: 0 0 30px var(--earth-glow) !important;
+        }
+        .badge-earth .rune-name { color: #34d399; }
+
+        /* =========================================
+           BOTTOM GESTURE GUIDE BAR
+           ========================================= */
+        .gesture-guide-bar {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .guide-card {
+            background: rgba(14, 12, 22, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(14px);
+            transition: all 0.3s ease;
+        }
+
+        .guide-card.active {
+            transform: translateY(-4px) scale(1.05);
+            background: rgba(24, 20, 38, 0.9);
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+
+        .guide-card.active.card-fire { border-color: var(--fire-color); box-shadow: 0 0 20px var(--fire-glow); }
+        .guide-card.active.card-water { border-color: var(--water-color); box-shadow: 0 0 20px var(--water-glow); }
+        .guide-card.active.card-lightning { border-color: var(--lightning-color); box-shadow: 0 0 20px var(--lightning-glow); }
+        .guide-card.active.card-earth { border-color: var(--earth-color); box-shadow: 0 0 20px var(--earth-glow); }
+
+        .guide-icon {
+            font-size: 1.4rem;
+        }
+
+        .guide-text h4 {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            color: #f1f5f9;
+        }
+
+        .guide-text p {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        /* =========================================
+           WEBCAM PIP MINI PREVIEW
+           ========================================= */
+        .webcam-pip {
+            position: absolute;
+            bottom: 24px;
+            right: 24px;
+            width: 170px;
+            height: 120px;
+            background: rgba(10, 8, 18, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            overflow: hidden;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            transition: all 0.3s ease;
+        }
+
+        .pip-canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        .pip-overlay {
+            position: absolute;
+            top: 6px;
+            left: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.68rem;
+            color: #94a3b8;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 2px 7px;
+            border-radius: 12px;
+        }
+
+        .pip-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ef4444;
+            transition: background 0.3s ease;
+        }
+        .pip-dot.active {
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        /* =========================================
+           INTRO MODAL / WELCOME OVERLAY
+           ========================================= */
+        #intro-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(16, 13, 28, 0.94) 0%, rgba(6, 5, 10, 0.98) 100%);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(20px);
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .intro-modal {
+            max-width: 680px;
+            width: 90%;
+            text-align: center;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            background: rgba(18, 15, 30, 0.7);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 50px rgba(99, 102, 241, 0.15);
+        }
+
+        .intro-title {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 2.8rem;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 40%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .intro-subtitle {
+            font-family: 'Cinzel', serif;
+            color: #94a3b8;
+            font-size: 1.05rem;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+        }
+
+        .elements-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 35px;
+            text-align: left;
+        }
+
+        .grid-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .grid-item-icon {
+            font-size: 2.0rem;
+            line-height: 1;
+        }
+
+        .grid-item-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .grid-item-desc {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            line-height: 1.4;
+        }
+
+        .start-btn {
+            font-family: 'Cinzel', serif;
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            padding: 16px 48px;
+            border-radius: 40px;
+            cursor: pointer;
+            box-shadow: 0 0 35px rgba(99, 102, 241, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 45px rgba(99, 102, 241, 0.8);
+            border-color: #fff;
+        }
+
+        .status-loading {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D Three.js Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Hidden Raw Webcam Element -->
+    <video id="webcam-video" autoplay playsinline muted></video>
+
+    <!-- Explosion Screen Flash Overlay -->
+    <div id="screen-flash"></div>
+
+    <!-- Top Navigation & Controls Bar -->
+    <div class="top-bar">
+        <div class="brand-title">ELEMENTAL MAGIC</div>
+        <div class="controls-group">
+            <button class="icon-btn" id="btn-audio" title="Toggle Sound Effects">
+                <span id="audio-icon">🔊</span> Sound: ON
+            </button>
+            <button class="icon-btn" id="btn-mirror" title="Invert / Flip Hands">
+                <span>🔄</span> Flip Hands
+            </button>
+            <button class="icon-btn" id="btn-fullscreen" title="Toggle Fullscreen">
+                <span>⛶</span> Fullscreen
+            </button>
+            <a href="/" class="icon-btn" style="text-decoration: none;" title="Return to Vision AI Studio">
+                <span>🏠</span> Studio Home
+            </a>
+        </div>
+    </div>
+
+    <!-- Active Elemental Badge -->
+    <div class="element-badge-container">
+        <div class="element-rune-badge" id="element-badge">
+            <span class="rune-icon" id="badge-icon">✨</span>
+            <span class="rune-name" id="badge-name">DORMANT</span>
+        </div>
+        <div class="rune-status" id="badge-status">Raise your hands to channel power</div>
+    </div>
+
+    <!-- Bottom Gesture Guide -->
+    <div class="gesture-guide-bar">
+        <div class="guide-card card-fire" id="card-fire">
+            <span class="guide-icon">🔥</span>
+            <div class="guide-text">
+                <h4>FIRE</h4>
+                <p>Right Fist &rarr; Open to Blast</p>
+            </div>
+        </div>
+        <div class="guide-card card-water" id="card-water">
+            <span class="guide-icon">💧</span>
+            <div class="guide-text">
+                <h4>WATER</h4>
+                <p>Left Palm &rarr; Close to Splash</p>
+            </div>
+        </div>
+        <div class="guide-card card-lightning" id="card-lightning">
+            <span class="guide-icon">⚡</span>
+            <div class="guide-text">
+                <h4>LIGHTNING</h4>
+                <p>Both Palms &rarr; Bring Together</p>
+            </div>
+        </div>
+        <div class="guide-card card-earth" id="card-earth">
+            <span class="guide-icon">🌿</span>
+            <div class="guide-text">
+                <h4>EARTH</h4>
+                <p>Both Fists &rarr; Open to Shatter</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Webcam Mini PIP -->
+    <div class="webcam-pip">
+        <canvas class="pip-canvas" id="pip-canvas"></canvas>
+        <div class="pip-overlay">
+            <span class="pip-dot" id="pip-dot"></span>
+            <span id="pip-label">Tracking</span>
+        </div>
+    </div>
+
+    <!-- Intro Modal / Welcome Screen -->
+    <div id="intro-overlay">
+        <div class="intro-modal">
+            <h1 class="intro-title">ELEMENTAL MAGIC</h1>
+            <p class="intro-subtitle">Interactive Real-Time Hand Sorcery</p>
+
+            <div class="elements-grid">
+                <div class="grid-item">
+                    <span class="grid-item-icon">🔥</span>
+                    <div>
+                        <div class="grid-item-title" style="color: #ff8844;">FIRE</div>
+                        <div class="grid-item-desc">Curl your <strong>Right Hand into a Fist</strong> to conjure blazing flames. Open your hand to unleash an explosion!</div>
+                    </div>
+                </div>
+
+                <div class="grid-item">
+                    <span class="grid-item-icon">💧</span>
+                    <div>
+                        <div class="grid-item-title" style="color: #38bdf8;">WATER</div>
+                        <div class="grid-item-desc">Hold your <strong>Left Hand Open</strong> to swirl a fluid water vortex. Close into a fist for an imploding splash!</div>
+                    </div>
+                </div>
+
+                <div class="grid-item">
+                    <span class="grid-item-icon">⚡</span>
+                    <div>
+                        <div class="grid-item-title" style="color: #c084fc;">LIGHTNING</div>
+                        <div class="grid-item-desc">Raise <strong>Both Hands with Open Palms</strong> to generate electric arcs. Bring palms together to trigger thunder!</div>
+                    </div>
+                </div>
+
+                <div class="grid-item">
+                    <span class="grid-item-icon">🌿</span>
+                    <div>
+                        <div class="grid-item-title" style="color: #34d399;">EARTH</div>
+                        <div class="grid-item-desc">Form <strong>Both Hands into Fists</strong> to levitate orbiting monoliths. Open both hands to shatter rocks!</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="start-btn" id="btn-start">BEGIN AWAKENING</button>
+            <p class="status-loading" id="start-status">Activating camera & initializing neural tracking...</p>
+        </div>
+    </div>
+
+    <!-- Magic Core Scripts -->
+    <script src="static/js/magic/magic_audio.js"></script>
+    <script src="static/js/magic/gesture_detector.js"></script>
+    <script src="static/js/magic/magic_effects.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Instantiate Engines
+            const audioElement = new MagicAudioEngine();
+            const gestureDetector = new MagicGestureDetector();
+            const effectsEngine = new MagicEffectsEngine(document.getElementById('canvas-container'));
+
+            // DOM Elements
+            const introOverlay = document.getElementById('intro-overlay');
+            const btnStart = document.getElementById('btn-start');
+            const startStatus = document.getElementById('start-status');
+            const videoElement = document.getElementById('webcam-video');
+            const pipCanvas = document.getElementById('pip-canvas');
+            const pipCtx = pipCanvas.getContext('2d');
+            const pipDot = document.getElementById('pip-dot');
+            const pipLabel = document.getElementById('pip-label');
+            const screenFlash = document.getElementById('screen-flash');
+
+            // Badge & HUD elements
+            const badge = document.getElementById('element-badge');
+            const badgeIcon = document.getElementById('badge-icon');
+            const badgeName = document.getElementById('badge-name');
+            const badgeStatus = document.getElementById('badge-status');
+
+            const guideCards = {
+                FIRE: document.getElementById('card-fire'),
+                WATER: document.getElementById('card-water'),
+                LIGHTNING: document.getElementById('card-lightning'),
+                EARTH: document.getElementById('card-earth')
+            };
+
+            // Controls
+            const btnAudio = document.getElementById('btn-audio');
+            const btnMirror = document.getElementById('btn-mirror');
+            const btnFullscreen = document.getElementById('btn-fullscreen');
+
+            let camera = null;
+            let hands = null;
+
+            // Flash screen helper
+            function flashScreen(colorHex) {
+                screenFlash.style.backgroundColor = colorHex;
+                screenFlash.style.opacity = '0.65';
+                setTimeout(() => {
+                    screenFlash.style.opacity = '0';
+                }, 120);
+            }
+
+            // Audio Toggle
+            btnAudio.addEventListener('click', () => {
+                const muted = audioElement.toggleMute();
+                btnAudio.innerHTML = muted ? `<span>🔇</span> Sound: OFF` : `<span>🔊</span> Sound: ON`;
+            });
+
+            // Mirror Toggle
+            btnMirror.addEventListener('click', () => {
+                gestureDetector.mirrorHands = !gestureDetector.mirrorHands;
+                btnMirror.style.borderColor = gestureDetector.mirrorHands ? '#6366f1' : 'rgba(255,255,255,0.12)';
+            });
+
+            // Fullscreen Toggle
+            btnFullscreen.addEventListener('click', () => {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else {
+                    document.exitFullscreen().catch(() => {});
+                }
+            });
+
+            // Start Button Click: Request Camera & Init MediaPipe
+            btnStart.addEventListener('click', async () => {
+                btnStart.style.display = 'none';
+                startStatus.style.display = 'block';
+
+                // Initialize Web Audio API on user gesture
+                audioElement.init();
+
+                try {
+                    // Initialize MediaPipe Hands
+                    hands = new Hands({
+                        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+                    });
+
+                    hands.setOptions({
+                        maxNumHands: 2,
+                        modelComplexity: 1,
+                        minDetectionConfidence: 0.55,
+                        minTrackingConfidence: 0.55
+                    });
+
+                    hands.onResults(onHandResults);
+
+                    // Initialize Camera
+                    camera = new Camera(videoElement, {
+                        onFrame: async () => {
+                            await hands.send({ image: videoElement });
+                        },
+                        width: 640,
+                        height: 480
+                    });
+
+                    await camera.start();
+
+                    pipCanvas.width = 320;
+                    pipCanvas.height = 240;
+
+                    introOverlay.style.opacity = '0';
+                    setTimeout(() => {
+                        introOverlay.style.display = 'none';
+                    }, 600);
+
+                    // Animation Render Loop
+                    requestAnimationFrame(renderLoop);
+
+                } catch (err) {
+                    console.error("Camera or MediaPipe initialization failed:", err);
+                    startStatus.innerText = "Error accessing camera. Please check permissions and refresh.";
+                    startStatus.style.color = "#ef4444";
+                    btnStart.style.display = 'inline-block';
+                }
+            });
+
+            let currentProcessedGesture = null;
+
+            // MediaPipe Results Handler
+            function onHandResults(results) {
+                // Draw PIP Camera preview
+                if (results.image) {
+                    pipCtx.drawImage(results.image, 0, 0, pipCanvas.width, pipCanvas.height);
+                }
+
+                // Process gestures
+                const gestureData = gestureDetector.process(results);
+                currentProcessedGesture = gestureData;
+
+                // Update PIP tracking status
+                const anyHands = gestureData.hands.right.present || gestureData.hands.left.present;
+                if (anyHands) {
+                    pipDot.classList.add('active');
+                    pipLabel.innerText = "Tracking";
+                } else {
+                    pipDot.classList.remove('active');
+                    pipLabel.innerText = "Searching";
+                }
+
+                // Elemental Activation chime on state change
+                if (gestureData.elementChanged && gestureData.activeElement) {
+                    audioElement.playActivation(gestureData.activeElement);
+                }
+
+                // Action / Explosion triggers
+                if (gestureData.triggerExplosion) {
+                    const elem = gestureData.triggerExplosion;
+                    audioElement.playExplosion(elem);
+                    effectsEngine.triggerExplosion(elem);
+
+                    if (elem === 'LIGHTNING') flashScreen('rgba(255, 255, 255, 0.8)');
+                    else if (elem === 'FIRE') flashScreen('rgba(255, 120, 20, 0.55)');
+                    else if (elem === 'WATER') flashScreen('rgba(0, 200, 255, 0.45)');
+                    else if (elem === 'EARTH') flashScreen('rgba(16, 185, 129, 0.45)');
+                }
+
+                // Update Sustained Loops
+                if (gestureData.activeElement) {
+                    const speed = Math.max(gestureData.hands.right.speed, gestureData.hands.left.speed);
+                    audioElement.updateSustainedLoop(gestureData.activeElement, 1.0, speed);
+                } else {
+                    audioElement.stopSustainedLoop();
+                }
+
+                // Update UI Badge & Active Guide Cards
+                updateHUD(gestureData);
+            }
+
+            function updateHUD(gestureData) {
+                const active = gestureData.activeElement;
+
+                // Reset badge classes
+                badge.className = 'element-rune-badge';
+                Object.values(guideCards).forEach(card => card.classList.remove('active'));
+
+                if (active === 'FIRE') {
+                    badge.classList.add('badge-fire');
+                    badgeIcon.innerText = '🔥';
+                    badgeName.innerText = 'INFERNO';
+                    badgeStatus.innerText = 'Right Fist Active | Open to Blast!';
+                    guideCards.FIRE.classList.add('active');
+                } else if (active === 'WATER') {
+                    badge.classList.add('badge-water');
+                    badgeIcon.innerText = '💧';
+                    badgeName.innerText = 'TIDAL VORTEX';
+                    badgeStatus.innerText = 'Left Palm Active | Close to Splash!';
+                    guideCards.WATER.classList.add('active');
+                } else if (active === 'LIGHTNING') {
+                    badge.classList.add('badge-lightning');
+                    badgeIcon.innerText = '⚡';
+                    badgeName.innerText = 'STORM ARC';
+                    badgeStatus.innerText = 'Both Palms Active | Bring Hands Together!';
+                    guideCards.LIGHTNING.classList.add('active');
+                } else if (active === 'EARTH') {
+                    badge.classList.add('badge-earth');
+                    badgeIcon.innerText = '🌿';
+                    badgeName.innerText = 'SEISMIC QUAKE';
+                    badgeStatus.innerText = 'Both Fists Active | Open to Shatter!';
+                    guideCards.EARTH.classList.add('active');
+                } else {
+                    badgeIcon.innerText = '✨';
+                    badgeName.innerText = 'DORMANT';
+                    badgeStatus.innerText = 'Raise your hands to awaken elemental power';
+                }
+            }
+
+            // Central 60 FPS Render Loop
+            function renderLoop() {
+                if (currentProcessedGesture) {
+                    effectsEngine.update(currentProcessedGesture);
+                } else {
+                    // Idle default update
+                    effectsEngine.update({
+                        hands: gestureDetector.hands,
+                        activeElement: null
+                    });
+                }
+                requestAnimationFrame(renderLoop);
+            }
+        });
+    </script>
+</body>
+</html>
