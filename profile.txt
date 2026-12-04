@@ -17,10 +17,10 @@ education=MS.c. in Digital Business Management, Pforzheim University, Germany
 email=abdessamad.bouali00@gmail.com
 linkedin=https://www.linkedin.com/in/abdessamad-bouali-165168271/
 
-about1=Prof. Luarn earned his B.S. in Industrial Engineering from Tunghai University,
-about2=and his M.S. and Ph.D. in Industrial Engineering from the University of Wisconsin-Madison.
-about3=Named among the world's top 2% scientists by Stanford University & Elsevier for seven consecutive years (2020-2026).
-about4=Recipient of the 2024 Presidential National Teaching Award, Taiwan
+about1=Abdessamad earned his BBA in Università di Modena e Reggio Emilia,
+about2=and his M.Sc in Digital Business Management in Pforzheim University.
+about3=Named among the Youngest talent in a big German tech Company (TeamViewer).
+about4=
 
 phone= 
 
